@@ -7,7 +7,7 @@ data is stored; postloom upgrades your data folder itself when it starts.
 
 ## [Unreleased]
 
-## [0.2.0] - unreleased
+## [0.2.0] - 2026-11-28
 
 Answers that draw on more of your library, measured. On a new benchmark of a fictional
 year of writing (144 questions; [docs/benchmark.md](docs/benchmark.md)), questions with
@@ -102,5 +102,6 @@ The first public release.
 - Runs only on your computer and listens only on 127.0.0.1. API keys stay in your data
   folder and are never sent to the browser. No account, no telemetry.
 
-[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mdhabibi/postloom/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mdhabibi/postloom/releases/tag/v0.1.0
