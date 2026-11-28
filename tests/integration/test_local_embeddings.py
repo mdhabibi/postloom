@@ -37,3 +37,19 @@ def test_local_vectors_are_unit_length_and_meaningful() -> None:
     assert abs(dot(query, query) - 1.0) < 1e-4
     assert dot(query, cache) > dot(query, leak) > dot(query, pasta)
     assert model.name == "local:BAAI/bge-small-en-v1.5"
+
+
+def test_local_reranker_tells_an_answer_from_other_passages() -> None:
+    from postloom.adapters.llm.local_reranker import LocalReranker
+
+    reranker = LocalReranker(CACHE)
+    answer, other, pasta = reranker.scores(
+        "What cosine similarity threshold do we use for cache hits?",
+        [
+            "For cache hits we use a cosine similarity threshold of 0.86.",
+            "We fine-tuned the model on three thousand support tickets.",
+            "Boil the pasta and stir in tomato sauce with basil.",
+        ],
+    )
+    assert answer > max(other, pasta)
+    assert answer >= reranker.relevant_score
