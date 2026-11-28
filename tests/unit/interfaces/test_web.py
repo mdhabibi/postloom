@@ -223,6 +223,15 @@ def test_ask_about_an_article_returns_cited_sources(tmp_path: Path) -> None:
     assert answer["grounded"] is True
     assert [s["number"] for s in answer["sources"]] == [1]
     assert [m.text for m in chat.calls[0][1][:2]] == ["hi", "hello"]
+    assert answer["reach"] is None  # only questions about the whole library have one
+
+
+def test_ask_about_the_library_says_how_much_it_read(tmp_path: Path) -> None:
+    client = client_for(tmp_path, chat=FakeChat(reply="Hit rate [1]."))
+    ingest(client)
+    answer = client.post("/api/ask", json_body={"question": "cache hit rate"}).json
+    assert answer["reach"]["given"] >= 1
+    assert answer["reach"]["partial"] is False
 
 
 def test_chat_without_api_key_is_409(tmp_path: Path) -> None:

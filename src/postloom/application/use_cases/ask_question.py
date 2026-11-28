@@ -160,12 +160,30 @@ class Source:
 
 
 @dataclass(frozen=True, slots=True)
+class Reach:
+    """How much of what matched a library question the answer was given."""
+
+    given: int
+    """Articles and posts among the sources."""
+    matching: int
+    """Articles and posts that qualified as evidence; at least ``given``."""
+    period: str | None = None
+    """The time the question was limited to, like "March 2026"."""
+
+    @property
+    def partial(self) -> bool:
+        return self.matching > self.given
+
+
+@dataclass(frozen=True, slots=True)
 class Answer:
     text: str
     sources: tuple[Source, ...]
     """Only the sources the answer cites, in citation-number order."""
     grounded: bool
     """False when nothing relevant was found and the model was not asked."""
+    reach: Reach | None = None
+    """For questions about the whole library: how much of what matched was read."""
 
     @property
     def uncited(self) -> bool:
@@ -191,6 +209,21 @@ class _Candidate:
 
 _Item = tuple[NodeId | None, str, str, str, str, NodeId | None]
 """article id, title, section, text, kind, person id: a source before it has a number."""
+
+
+@dataclass(frozen=True, slots=True)
+class _Passages:
+    hits: list[ChunkHit]
+    matching: int
+    """Articles and posts with at least one passage that qualified as evidence."""
+    period: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class _Found:
+    items: list[_Item]
+    matching: int
+    period: str | None
 
 
 class AskQuestion:
@@ -226,30 +259,38 @@ class AskQuestion:
         if not question:
             raise ApplicationError("Ask a question first.")
 
+        found: _Found | None = None
         if article_id is not None:
             items = self._article_items(article_id)
         elif person_id is not None:
             items = self._person_items(person_id)
         else:
-            items = self._library_items(question, _previous_question(history))
+            found = self._library_items(question, _previous_question(history))
+            items = found.items
         sources = _fit([Source(n, *item) for n, item in enumerate(items, start=1)])
-        return self._answer(question, sources, history)
+        reach = _reach(sources, found) if found is not None else None
+        return self._answer(question, sources, history, reach)
 
     def sources(self, question: str, *, history: Sequence[ChatMessage] = ()) -> list[Source]:
         """What a question about the whole library would be answered from, in the order
         the model sees it, without asking the model. The benchmark measures this."""
-        items = self._library_items(question.strip(), _previous_question(history))
-        return _fit([Source(n, *item) for n, item in enumerate(items, start=1)])
+        found = self._library_items(question.strip(), _previous_question(history))
+        return _fit([Source(n, *item) for n, item in enumerate(found.items, start=1)])
 
     def _answer(
-        self, question: str, sources: list[Source], history: Sequence[ChatMessage]
+        self,
+        question: str,
+        sources: list[Source],
+        history: Sequence[ChatMessage],
+        reach: Reach | None = None,
     ) -> Answer:
         if not sources:
             return Answer(NOT_FOUND, (), grounded=False)
 
-        messages = [*history[-MAX_HISTORY_MESSAGES:], _question_message(question, sources)]
+        message = _question_message(question, sources, reach)
+        messages = [*history[-MAX_HISTORY_MESSAGES:], message]
         text = _without_invalid_citations(self._chat.complete(SYSTEM_PROMPT, messages), sources)
-        return Answer(text, _cited(text, sources), grounded=True)
+        return Answer(text, _cited(text, sources), grounded=True, reach=reach)
 
     # -- one article ----------------------------------------------------------------
     def _article_items(self, article_id: NodeId) -> list[_Item]:
@@ -333,11 +374,12 @@ class AskQuestion:
         return "\n".join(lines)
 
     # -- the whole library ------------------------------------------------------------
-    def _library_items(self, question: str, previous: str | None) -> list[_Item]:
+    def _library_items(self, question: str, previous: str | None) -> _Found:
         asked = f"{previous} {question}" if previous else question
         items = self._named_items(asked)
         seen = {(item[0], item[3]) for item in items}
-        for hit in self._passages(question, previous):
+        passages = self._passages(question, previous)
+        for hit in passages.hits:
             article_id = article_for(self._repository, hit.node)
             if article_id is None or (article_id, hit.text) in seen:
                 continue
@@ -347,7 +389,7 @@ class AskQuestion:
             overview = self._overview()
             if overview:
                 items.append((None, "Your library", "Overview", overview, "library", None))
-        return items
+        return _Found(items, passages.matching, passages.period)
 
     def _named_items(self, asked: str) -> list[_Item]:
         """Facts about the people, topics and series the question names."""
@@ -431,7 +473,7 @@ class AskQuestion:
             items.append((None, label, "Mentioned", "\n".join(lines), "mentions", None))
         return items
 
-    def _passages(self, question: str, previous: str | None) -> list[ChunkHit]:
+    def _passages(self, question: str, previous: str | None) -> _Passages:
         """Passages that qualify as evidence, best first: several articles and posts
         rather than many passages of one, none at all when nothing answers."""
         queries = [question, f"{previous} {question}"] if previous else [question]
@@ -442,8 +484,9 @@ class AskQuestion:
             for c in pool
             if c.similarity >= self._evidence_similarity or c.coverage >= KEYWORD_COVERAGE
         ]
+        label = period.label if period is not None else None
         if not evidence or not self._answers(queries[-1], pool):
-            return []
+            return _Passages([], 0, label)
         broad = bool(_BROAD.search(question))
         limit, per_item = (BROAD_SOURCES, 1) if broad else (MAX_SOURCES, PER_ITEM)
         # Breadth first: the best passage of as many articles and posts as fit, then
@@ -456,7 +499,8 @@ class AskQuestion:
                 if seen[candidate.item] == round_ + 1 and len(taken) < limit:
                     taken.append(candidate)
         order = {id(c): n for n, c in enumerate(evidence)}
-        return [c.hit for c in sorted(taken, key=lambda c: order[id(c)])]
+        hits = [c.hit for c in sorted(taken, key=lambda c: order[id(c)])]
+        return _Passages(hits, len({c.item for c in evidence}), label)
 
     def _period(self, question: str) -> Period | None:
         if self._clock is None:
@@ -631,10 +675,28 @@ def _fit(sources: list[Source]) -> list[Source]:
     return kept
 
 
-def _question_message(question: str, sources: Sequence[Source]) -> ChatMessage:
+def _reach(sources: Sequence[Source], found: _Found) -> Reach | None:
+    given = len({s.article_id for s in sources if s.article_id is not None})
+    if not given:
+        return None
+    return Reach(given, max(given, found.matching), found.period)
+
+
+def _question_message(
+    question: str, sources: Sequence[Source], reach: Reach | None = None
+) -> ChatMessage:
     # Fancy letters cost the model several tokens each and are read less reliably.
     blocks = [plain_letters(f"[{s.number}] {s.title} | {s.section}\n{s.text}") for s in sources]
-    text = "Sources:\n\n" + "\n\n---\n\n".join(blocks) + f"\n\nQuestion: {question}"
+    text = "Sources:\n\n" + "\n\n---\n\n".join(blocks)
+    if reach is not None and reach.period:
+        text += f"\n\nOnly articles and posts published in {reach.period} were searched."
+    if reach is not None and reach.partial:
+        text += (
+            f"\n\nThese are the closest {reach.given} of {reach.matching} matching articles "
+            "and posts. If the question asks for everything on a subject, say that the "
+            "answer covers only these."
+        )
+    text += f"\n\nQuestion: {question}"
     return ChatMessage(Role.USER, text)
 
 

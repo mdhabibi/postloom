@@ -2412,7 +2412,7 @@ function chatPanel(scope, title, subtitle, suggestions, initialQuestion, autoAsk
         article_id: scope.startsWith("article:") ? scope : null,
         person_id: scope.startsWith("person:") ? scope : null,
         history: previous } });
-      Object.assign(pending, { text: answer.text, sources: answer.sources, uncited: answer.uncited, pending: false });
+      Object.assign(pending, { text: answer.text, sources: answer.sources, uncited: answer.uncited, reach: answer.reach, pending: false });
     } catch (error) {
       Object.assign(pending, { role: "error", text: error.message, pending: false });
     } finally {
@@ -2447,6 +2447,8 @@ function renderMessage(message) {
           s.article_id && s.article_id === here ? s.section : `${s.title}: ${s.section}`),
         h("p", { class: "source-text", dir: "auto" }, s.text)))));
   }
+  const note = reachNote(message.reach);
+  if (note) body.append(h("p", { class: "reach" }, note));
   if (message.uncited) {
     body.append(h("p", { class: "uncited" }, "This answer points to none of your sources, so it can't be checked. Treat it with care."));
   }
@@ -2459,6 +2461,14 @@ function renderMessage(message) {
     if (source) revealSection(source);
   });
   return body;
+}
+
+function reachNote(reach) {
+  if (!reach) return "";
+  const things = (n) => (n === 1 ? "1 article or post" : `${n} articles and posts`);
+  const when = reach.period ? ` from ${reach.period}` : "";
+  if (reach.partial) return `Read the closest ${things(reach.given)} of ${reach.matching} that match${when}. Ask more narrowly to see the rest.`;
+  return reach.period ? `Read ${things(reach.given)}${when}.` : "";
 }
 
 function revealSection(source) {
