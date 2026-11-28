@@ -28,7 +28,10 @@ discussion, see who engages with your work, and draft replies grounded in what y
 wrote.
 
 
-https://github.com/user-attachments/assets/0b2f2c29-c153-4e21-a0fa-3c1486bf95ab
+
+
+https://github.com/user-attachments/assets/8f9abdaf-f185-4b6d-bf04-9fdd1535ca7b
+
 
 *A two-minute tour with a fictional library. [Watch it on the website](https://postloom-app.vercel.app/tour), chapter by chapter.*
 
