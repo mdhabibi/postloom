@@ -104,3 +104,48 @@ def test_a_question_about_a_period_is_answered_from_what_was_published_then(
     texts = " ".join(s.text for s in sources if s.kind == "post")
     assert "lesson one" in texts and "lesson two" in texts
     assert "lesson three" not in texts
+
+
+PLACES = [f"Town{n}" for n in range(20)]
+
+
+def test_an_answer_says_when_it_read_only_part_of_what_matched(tmp_path: Path) -> None:
+    posts(
+        tmp_path,
+        [
+            (f"Vector search tuning in {place}: recall went up by {n} points.", date(2026, 3, 1))
+            for n, place in enumerate(PLACES)
+        ],
+    )
+    chat = FakeChat(reply="Recall went up [1].")
+    with open_home(tmp_path, chat=chat, min_similarity=LOOSE) as c:
+        answer = c.ask_question().execute("vector search tuning recall")
+    assert answer.reach is not None and answer.reach.partial
+    assert answer.reach.given == 8 and answer.reach.matching == len(PLACES)
+    assert f"closest 8 of {len(PLACES)}" in chat.last_prompt
+
+
+def test_an_answer_that_read_everything_that_matched_says_nothing_about_it(
+    tmp_path: Path,
+) -> None:
+    posts(tmp_path, [("Caching lesson one: flush on template change.", date(2026, 3, 4))])
+    chat = FakeChat(reply="Flush it [1].")
+    with open_home(tmp_path, chat=chat, min_similarity=LOOSE) as c:
+        answer = c.ask_question().execute("caching lesson flush template")
+    assert answer.reach is not None and not answer.reach.partial
+    assert "closest" not in chat.last_prompt
+
+
+def test_an_answer_about_a_period_names_it(tmp_path: Path) -> None:
+    posts(
+        tmp_path,
+        [
+            ("Caching lesson one: flush on template change.", date(2026, 3, 4)),
+            ("Caching lesson three: key on the plan tier.", date(2026, 5, 2)),
+        ],
+    )
+    chat = FakeChat(reply="Flush it [1].")
+    with open_home(tmp_path, chat=chat, min_similarity=LOOSE) as c:
+        answer = c.ask_question().execute("What did I write about caching in March 2026?")
+    assert answer.reach is not None and answer.reach.period == "March 2026"
+    assert "published in March 2026" in chat.last_prompt

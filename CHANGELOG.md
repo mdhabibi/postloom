@@ -22,6 +22,9 @@ without one get "not found" 79% of the time, up from 67%.
 - With the English search model, a small local model (~80 MB, downloaded with the first
   question) reads the question with the best passages to decide whether your library
   holds an answer. Turn it off with `"reranking": false` or `POSTLOOM_RERANKING=0`.
+- An answer about the whole library says when it read only part of what matched ("the
+  closest 8 of 23 articles and posts") and which period it was limited to, and the
+  model is told so too.
 - A retrieval benchmark (`scripts/eval`), run on GitHub whenever the retrieval code
   changes.
 

@@ -101,6 +101,11 @@ sources, so you can open the passage behind each claim:
   passage each, so a broad answer sees more of the conversation.
 - Follow-up questions keep their subject.
 
+Under an answer about the whole library, postloom says how much it read when that
+wasn't everything: *"Read the closest 8 articles and posts of 23 that match. Ask more
+narrowly to see the rest."* The model is told the same, so a summary doesn't pass for
+the whole story.
+
 If nothing in your library answers, postloom says so without calling the model, so a
 wrong question costs nothing. With the English search model, that decision is made by a
 small model on your computer that reads your question with the best passages (it is

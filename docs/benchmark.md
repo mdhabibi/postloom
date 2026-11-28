@@ -85,7 +85,8 @@ What changed, each step measured on this benchmark before it was kept:
   same person as its text. Real questions are messier; the numbers are a floor to
   improve on, not a promise.
 - **Completeness for broad questions** is 0.75: an answer about everything said on a
-  subject still sees about three quarters of it.
+  subject still sees about three quarters of it. When it reads only part of what
+  matched, the answer says so ("the closest 16 of 23 articles and posts").
 
 ## Run it yourself
 
