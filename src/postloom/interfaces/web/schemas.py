@@ -621,6 +621,14 @@ def answer(result: Answer) -> Json:
         "text": result.text,
         "grounded": result.grounded,
         "uncited": result.uncited,
+        "reach": None
+        if result.reach is None
+        else {
+            "given": result.reach.given,
+            "matching": result.reach.matching,
+            "period": result.reach.period,
+            "partial": result.reach.partial,
+        },
         "sources": [
             {
                 "number": s.number,
