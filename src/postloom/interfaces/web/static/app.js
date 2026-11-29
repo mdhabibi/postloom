@@ -1778,6 +1778,7 @@ async function settingsView() {
           disabled: s.locked.includes("owner_name") }),
         h("button", { class: "button", type: "button", onclick: saveOwnerName, disabled: s.locked.includes("owner_name") }, "Save name")),
       h("p", { class: "hint" }, "Used to recognise your own replies when you paste comments.")),
+    strictnessSection(s),
     topicsSection(),
     vaultSection(s),
     exportSection());
@@ -2265,6 +2266,32 @@ function usageSection(s) {
         : "Optional. postloom pauses paid model calls once this month's spending reaches it."));
   }).catch((error) => section.replaceChildren(notice("error", error.message)));
   return section;
+}
+
+const STRICTNESS = [
+  ["relaxed", "Relaxed", "Answers more questions, and more often from passages that only touch the subject."],
+  ["balanced", "Balanced", "The default."],
+  ["strict", "Strict", "Says \u201cnot found\u201d sooner, for when a near miss would be costly."],
+];
+
+function strictnessSection(s) {
+  const locked = s.locked.includes("strictness");
+  const select = h("select", { id: "strictness", disabled: locked, onchange: async () => {
+    try {
+      await api("/api/settings", { method: "PUT", body: { strictness: select.value } });
+      hint.textContent = STRICTNESS.find(([v]) => v === select.value)[2];
+      toast("Saved");
+    } catch (error) {
+      toast(error.message);
+    }
+  } }, STRICTNESS.map(([value, label]) => h("option", { value, selected: value === s.strictness }, label)));
+  const hint = h("p", { class: "hint" }, (STRICTNESS.find(([v]) => v === s.strictness) || STRICTNESS[1])[2]);
+  return h("section", { class: "settings-section" },
+    h("h2", { class: "settings-heading" }, "When to say \u201cnot found\u201d"),
+    h("p", { class: "hint" }, "How sure postloom must be that your library holds an answer before the model answers from it. ",
+      h("a", { href: "https://github.com/mdhabibi/postloom/blob/main/docs/benchmark.md", target: "_blank", rel: "noopener" }, "How each level scores"), "."),
+    h("div", { class: "inline-field" }, h("label", { class: "visually-hidden", for: "strictness" }, "Strictness"), select),
+    hint);
 }
 
 async function saveOwnerName() {

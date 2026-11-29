@@ -94,6 +94,7 @@ MAX_CONVERSATIONS = 6
 MAX_OVERVIEW_ARTICLES = 150
 MAX_OVERVIEW_PEOPLE = 15
 KEYWORD_COVERAGE = 0.5
+STRICT_COVERAGE = 0.67
 """A keyword match counts as evidence when the passage contains at least this share of
 the question's distinctive words. Any single common word matches something; this keeps
 "what is the capital of France" from dragging in a passage that merely says "what"."""
@@ -104,7 +105,7 @@ NOT_FOUND = (
 STRICTNESS_SHIFT = {"relaxed": -2.5, "balanced": 0.0, "strict": 1.0}
 """How far each strictness moves the reranker's "is there an answer" bar, from the
 model's own (LocalReranker.RELEVANT_SCORE). Measured on the benchmark: docs/benchmark.md."""
-CUTOFF_SHIFT = {"relaxed": -0.03, "balanced": 0.0, "strict": 0.04}
+CUTOFF_SHIFT = {"relaxed": -0.02, "balanced": 0.0, "strict": 0.02}
 """The same for the similarity cut-off, when no reranker decides."""
 
 SYSTEM_PROMPT = """\
@@ -592,7 +593,7 @@ class AskQuestion:
                 bar = self._reranker.relevant_score + STRICTNESS_SHIFT[self._strictness]
                 return max(scores) >= bar
         cutoff = self._min_similarity + CUTOFF_SHIFT[self._strictness]
-        coverage = KEYWORD_COVERAGE if self._strictness != "strict" else 1.0
+        coverage = KEYWORD_COVERAGE if self._strictness != "strict" else STRICT_COVERAGE
         return any(c.similarity >= cutoff or c.coverage >= coverage for c in pool)
 
     def _overview(self) -> str:
