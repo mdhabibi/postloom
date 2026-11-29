@@ -12,6 +12,13 @@ data is stored; postloom upgrades your data folder itself when it starts.
   on this computer and listed on Home and on their own page, most asked first, as a
   list of what you haven't written about yet. A question leaves the list once it gets
   an answer; forget one, clear them all, or turn it off with `remember_unanswered`.
+- **When to say "not found"**: a strictness setting (relaxed, balanced, strict), in
+  Settings or as `strictness` in config.json. Each level is measured on the benchmark.
+
+### Changed
+- The default bar for "not found" moved, measured on the benchmark: unanswerable
+  questions correctly get "not found" 96% of the time, up from 79%, while answerable
+  ones find their source 76% of the time, down from 78%.
 
 ## [0.2.0] - 2026-11-28
 
