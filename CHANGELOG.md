@@ -7,6 +7,13 @@ data is stored; postloom upgrades your data folder itself when it starts.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
+A better "I don't know", and something to do with it. Questions your library can't
+answer now get "not found" 96% of the time on the
+[benchmark](https://github.com/mdhabibi/postloom/blob/main/docs/benchmark.md#strictness),
+up from 79%, and they're kept as a list of what you haven't written about yet.
+
 ### Added
 - **Not in your library yet**: questions about your library that found nothing are kept
   on this computer and listed on Home and on their own page, most asked first, as a
@@ -23,7 +30,7 @@ data is stored; postloom upgrades your data folder itself when it starts.
 ## [0.2.0] - 2026-11-28
 
 Answers that draw on more of your library, measured. On a new benchmark of a fictional
-year of writing (144 questions; [docs/benchmark.md](docs/benchmark.md)), questions with
+year of writing (144 questions; [docs/benchmark.md](https://github.com/mdhabibi/postloom/blob/main/docs/benchmark.md)), questions with
 an answer find the right article or post 78% of the time, up from 53%, and questions
 without one get "not found" 79% of the time, up from 67%.
 
@@ -115,6 +122,7 @@ The first public release.
 - Runs only on your computer and listens only on 127.0.0.1. API keys stay in your data
   folder and are never sent to the browser. No account, no telemetry.
 
-[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/mdhabibi/postloom/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mdhabibi/postloom/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mdhabibi/postloom/releases/tag/v0.1.0
