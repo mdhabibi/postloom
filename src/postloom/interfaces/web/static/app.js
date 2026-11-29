@@ -475,9 +475,9 @@ async function homeView() {
   }
 
   setMain(h("section", { class: "dashboard" }, h("p", { class: "hint" }, "Loading...")));
-  let overview;
+  let overview, unanswered;
   try {
-    overview = await api("/api/overview");
+    [overview, unanswered] = await Promise.all([api("/api/overview"), api(`/api/unanswered?limit=${HOME_UNANSWERED}`)]);
   } catch (error) {
     return setMain(h("section", { class: "page" }, h("h1", {}, "Home"), notice("error", error.message)));
   }
@@ -524,7 +524,13 @@ async function homeView() {
             ? h("ul", { class: "people-mini" }, overview.top_people.map((p) => h("li", {},
                 h("a", { href: `#/person/${encodeURIComponent(p.id)}` }, avatar(p.name),
                   h("span", { class: "name" }, p.name), h("span", { class: "count" }, plural(p.messages, "message", "messages"))))))
-            : h("p", { class: "hint" }, "People appear here once you save comments."))))));
+            : h("p", { class: "hint" }, "People appear here once you save comments.")),
+        unanswered.questions.length ? h("section", { class: "dash-section unanswered-section", "aria-labelledby": "unanswered-heading" },
+          h("h2", { id: "unanswered-heading" }, "Not in your library yet", h("a", { href: "#/unanswered" }, "See all")),
+          h("p", { class: "hint" }, "Questions you asked that it couldn't answer."),
+          h("ul", { class: "unanswered-mini" }, unanswered.questions.map((q) => h("li", {},
+            h("a", { href: askAgainLink(q.text), dir: "auto", title: q.text }, q.text),
+            q.times > 1 ? h("span", { class: "count" }, `${q.times}\u00d7`) : null)))) : null))));
   const anchor = document.getElementById("waiting");
   document.querySelector('.attention a[href="#waiting"]').addEventListener("click", (event) => {
     event.preventDefault();
@@ -533,6 +539,52 @@ async function homeView() {
 }
 
 const HOME_ITEMS = 8;
+const HOME_UNANSWERED = 5;
+
+function askAgainLink(question) {
+  return `#/search?q=${encodeURIComponent(question)}&ask=1`;
+}
+
+// Questions about the library that found nothing: what it doesn't cover yet.
+async function unansweredView() {
+  const page = h("section", { class: "page unanswered" }, h("h1", {}, "Not in your library yet"),
+    h("p", { class: "lede" }, "Questions you asked about your library that it couldn't answer, most asked first. They show what you haven't written about yet, or where an answer is worded differently. They're kept only on this computer, and a question leaves the list once it gets an answer."));
+  const body = h("div", {});
+  page.append(body);
+  setMain(page);
+
+  function draw(found) {
+    if (!found.remembering) {
+      body.replaceChildren(h("p", { class: "hint" }, "Keeping these questions is turned off (\"remember_unanswered\": false in config.json, or POSTLOOM_REMEMBER_UNANSWERED=0)."));
+      return;
+    }
+    if (!found.questions.length) {
+      body.replaceChildren(h("p", { class: "hint" }, "Nothing here yet. When a question about your library finds nothing, it appears here."));
+      return;
+    }
+    let armed = false;
+    const clear = h("button", { class: "button", type: "button", onclick: async () => {
+      if (!armed) { armed = true; clear.textContent = "Clear all? Click again"; return; }
+      draw(await api("/api/unanswered?all=1", { method: "DELETE" }));
+    } }, "Clear all");
+    body.replaceChildren(
+      h("ul", { class: "unanswered-list" }, found.questions.map((q) => h("li", { class: "unanswered-item" },
+        h("p", { class: "question", dir: "auto" }, q.text),
+        h("p", { class: "row-meta" }, [q.times === 1 ? "Asked once" : `Asked ${q.times} times`,
+          `last on ${formatDate(q.last_asked.slice(0, 10))}`].join(" \u00b7 ")),
+        h("div", { class: "actions" },
+          h("a", { class: "link-button", href: askAgainLink(q.text) }, "Ask again"),
+          h("button", { class: "link-button", type: "button", onclick: async () => {
+            draw(await api(`/api/unanswered?question=${encodeURIComponent(q.key)}`, { method: "DELETE" }));
+          } }, "Forget"))))),
+      h("div", { class: "actions" }, clear));
+  }
+  try {
+    draw(await api("/api/unanswered"));
+  } catch (error) {
+    body.replaceChildren(notice("error", error.message));
+  }
+}
 
 function articleRow(a) {
   return h("li", {},
@@ -2412,7 +2464,7 @@ function chatPanel(scope, title, subtitle, suggestions, initialQuestion, autoAsk
         article_id: scope.startsWith("article:") ? scope : null,
         person_id: scope.startsWith("person:") ? scope : null,
         history: previous } });
-      Object.assign(pending, { text: answer.text, sources: answer.sources, uncited: answer.uncited, reach: answer.reach, pending: false });
+      Object.assign(pending, { text: answer.text, sources: answer.sources, uncited: answer.uncited, reach: answer.reach, remembered: answer.remembered, pending: false });
     } catch (error) {
       Object.assign(pending, { role: "error", text: error.message, pending: false });
     } finally {
@@ -2449,6 +2501,9 @@ function renderMessage(message) {
   }
   const note = reachNote(message.reach);
   if (note) body.append(h("p", { class: "reach" }, note));
+  if (message.remembered) {
+    body.append(h("p", { class: "reach" }, "Added to ", h("a", { href: "#/unanswered" }, "Not in your library yet"), ", the questions your library couldn't answer."));
+  }
   if (message.uncited) {
     body.append(h("p", { class: "uncited" }, "This answer points to none of your sources, so it can't be checked. Treat it with care."));
   }
@@ -2878,6 +2933,7 @@ async function route() {
     if (path === "#/add/post") return addPostView();
     if (path === "#/settings") return await settingsView();
     if (path === "#/about") return await aboutView();
+    if (path === "#/unanswered") return await unansweredView();
     const filters = Object.fromEntries(params);
     if (path === "#/library") return libraryView(filters);
     if (path === "#/people") return await peopleView(filters);

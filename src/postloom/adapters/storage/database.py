@@ -113,6 +113,16 @@ MIGRATIONS: tuple[str, ...] = (
         data     TEXT NOT NULL
     );
     """,
+    # 8: questions about the library that couldn't be answered, for the user to see.
+    """
+    CREATE TABLE IF NOT EXISTS unanswered (
+        key         TEXT PRIMARY KEY,
+        text        TEXT NOT NULL,
+        times       INTEGER NOT NULL,
+        first_asked TEXT NOT NULL,
+        last_asked  TEXT NOT NULL
+    );
+    """,
 )
 
 
