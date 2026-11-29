@@ -407,6 +407,16 @@ textarea::placeholder, input::placeholder { color: var(--muted); opacity: 1; }
 .article-row .warp span { min-height: 100%; }
 .article-row p.row-meta { margin-top: 0.3rem; font-size: var(--ui-xs); -webkit-line-clamp: 1; }
 
+.unanswered-mini { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+.unanswered-mini li { min-width: 0; display: flex; align-items: baseline; gap: 0.5rem; }
+.unanswered-section { min-width: 0; }
+.unanswered-mini a { display: block; flex: 1; min-width: 0; font-size: var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.unanswered-mini .count { color: var(--muted); font-size: var(--ui-xs); font-variant-numeric: tabular-nums; }
+.unanswered-list { list-style: none; margin: 1.5rem 0; padding: 0; display: grid; gap: 0.75rem; }
+.unanswered-item { padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: 10px; }
+.unanswered-item .question { margin: 0 0 0.25rem; font-size: var(--ui-md); }
+.unanswered-item .row-meta { margin: 0 0 0.5rem; color: var(--muted); font-size: var(--ui-xs); }
+.unanswered-item .actions { display: flex; gap: 1rem; }
 .people-mini li a {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.7rem; align-items: center;
   padding: 0.5rem 0.6rem; border-radius: var(--r); color: var(--text); text-decoration: none;

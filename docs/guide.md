@@ -106,6 +106,14 @@ wasn't everything: *"Read the closest 8 articles and posts of 23 that match. Ask
 narrowly to see the rest."* The model is told the same, so a summary doesn't pass for
 the whole story.
 
+When a question about your library finds nothing, postloom keeps it: the Home page lists
+them under **Not in your library yet**, most asked first, with a page for all of them
+(`#/unanswered`). They show what you haven't written about yet, or where your answer is
+worded differently. Asking one again that now has an answer, for example after you
+wrote about it, takes it off the list. The questions are kept only on this computer, in
+the index; forget one or clear them all on that page, or turn it off with
+`"remember_unanswered": false` in config.json (`POSTLOOM_REMEMBER_UNANSWERED=0`).
+
 If nothing in your library answers, postloom says so without calling the model, so a
 wrong question costs nothing. With the English search model, that decision is made by a
 small model on your computer that reads your question with the best passages (it is
@@ -255,6 +263,7 @@ handy for servers and scripts.
 | Language of your writing (local search model) | `POSTLOOM_LOCAL_EMBEDDING_MODEL` | English (`BAAI/bge-small-en-v1.5`); choose **Many languages** in Settings for `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` |
 | Minimum similarity for a meaning-based match | `POSTLOOM_MIN_SIMILARITY` | calibrated per embedding model |
 | A local model decides "not found" (English search) | `POSTLOOM_RERANKING` (`0` to turn off) | on |
+| Keep questions the library couldn't answer | `POSTLOOM_REMEMBER_UNANSWERED` (`0` to turn off) | on |
 | Similarity needed to suggest a related article | `POSTLOOM_RELATED_SIMILARITY` | calibrated per embedding model |
 | Monthly budget in US dollars | `POSTLOOM_MONTHLY_BUDGET` | none |
 | Largest context for Ollama models | `POSTLOOM_OLLAMA_CONTEXT` | `32768` tokens |

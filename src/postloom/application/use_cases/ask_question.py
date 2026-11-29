@@ -39,7 +39,8 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 
 from postloom.application.errors import ApplicationError, ProviderError
 from postloom.application.ports.chat import ChatMessage, ChatModel, Role
@@ -48,6 +49,7 @@ from postloom.application.ports.embeddings import EmbeddingProvider
 from postloom.application.ports.repository import GraphRepository
 from postloom.application.ports.reranker import Reranker
 from postloom.application.ports.search_index import ChunkHit, SearchIndex
+from postloom.application.ports.unanswered import UnansweredLog
 from postloom.application.use_cases.relations import (
     comments_by,
     current_topics,
@@ -184,6 +186,8 @@ class Answer:
     """False when nothing relevant was found and the model was not asked."""
     reach: Reach | None = None
     """For questions about the whole library: how much of what matched was read."""
+    remembered: bool = False
+    """Not answered, and kept in the list of questions the library couldn't answer."""
 
     @property
     def uncited(self) -> bool:
@@ -237,6 +241,7 @@ class AskQuestion:
         *,
         reranker: Reranker | None = None,
         clock: Clock | None = None,
+        unanswered: UnansweredLog | None = None,
     ) -> None:
         self._chat = chat
         self._index = index
@@ -246,6 +251,7 @@ class AskQuestion:
         self._evidence_similarity = min_similarity - EVIDENCE_MARGIN
         self._reranker = reranker
         self._clock = clock
+        self._unanswered = unanswered
 
     def execute(
         self,
@@ -269,7 +275,21 @@ class AskQuestion:
             items = found.items
         sources = _fit([Source(n, *item) for n, item in enumerate(items, start=1)])
         reach = _reach(sources, found) if found is not None else None
-        return self._answer(question, sources, history, reach)
+        answer = self._answer(question, sources, history, reach)
+        if found is not None:
+            answer = self._remember(question, answer)
+        return answer
+
+    def _remember(self, question: str, answer: Answer) -> Answer:
+        """Keep a library question that found nothing; drop one that now has an answer."""
+        if self._unanswered is None:
+            return answer
+        if answer.grounded:
+            self._unanswered.forget(question)
+            return answer
+        now = self._clock.now() if self._clock else datetime.now(UTC)
+        self._unanswered.record(question, now)
+        return replace(answer, remembered=True)
 
     def sources(self, question: str, *, history: Sequence[ChatMessage] = ()) -> list[Source]:
         """What a question about the whole library would be answered from, in the order

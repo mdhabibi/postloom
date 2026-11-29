@@ -40,6 +40,7 @@ from postloom.adapters.storage.reviews import InMemoryReviewStore, SqliteReviewS
 from postloom.adapters.storage.search import SqliteSearchIndex
 from postloom.adapters.storage.sqlite import SqliteGraphRepository
 from postloom.adapters.storage.stamps import SqliteNoteStamps
+from postloom.adapters.storage.unanswered import SqliteUnansweredLog
 from postloom.adapters.storage.usage import SqliteUsageLedger
 from postloom.adapters.vault.journal import FileEdgeJournal
 from postloom.adapters.vault.markdown_vault import MarkdownVault
@@ -61,6 +62,7 @@ from postloom.application.ports.media import ImageDescriber, MediaStore
 from postloom.application.ports.reranker import Reranker
 from postloom.application.ports.reviews import ReviewStore
 from postloom.application.ports.thread_parser import ThreadParser
+from postloom.application.ports.unanswered import UnansweredLog
 from postloom.application.ports.usage import Task
 from postloom.application.use_cases import (
     AskQuestion,
@@ -92,6 +94,7 @@ from postloom.application.use_cases.export_graph import ExportGraph
 from postloom.application.use_cases.media import ManageMedia
 from postloom.application.use_cases.mentions import ConfirmMentions, FindMentions, ManageEntities
 from postloom.application.use_cases.posts import DeletePost, IngestPost, UpdatePost
+from postloom.application.use_cases.unanswered import UnansweredQuestions
 from postloom.application.use_cases.usage import BudgetPolicy, PriceBook, UsageReport
 from postloom.settings import Settings
 
@@ -146,6 +149,8 @@ class Container:
     """Says what an image shows, so it can be searched; needs a model."""
     min_similarity: float = 0.0
     reranker: Reranker | None = None
+    unanswered_log: UnansweredLog | None = None
+    """Questions about the library that found nothing; None when the user turned it off."""
     related_similarity: float = 0.75
     monthly_budget_usd: float | None = None
     english_only_search: bool = False
@@ -272,7 +277,11 @@ class Container:
             self.min_similarity,
             reranker=self.reranker,
             clock=self.clock,
+            unanswered=self.unanswered_log,
         )
+
+    def unanswered(self) -> UnansweredQuestions:
+        return UnansweredQuestions(self.unanswered_log)
 
     def draft_reply(self) -> DraftReply:
         chat = self.reply_chat or self.chat
@@ -466,6 +475,7 @@ def build_container(
         monthly_budget_usd=settings.monthly_budget_usd,
         english_only_search=english_only,
         reranker=reranker,
+        unanswered_log=SqliteUnansweredLog(database) if settings.remember_unanswered else None,
         not_configured=setup_hint(settings),
         closers=(database.close,),
     )
