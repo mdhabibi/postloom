@@ -42,14 +42,17 @@ no answer scores when nothing is given at all.
 
 With the default English search model (`BAAI/bge-small-en-v1.5`, on your computer):
 
-| | postloom 0.1.0 | postloom 0.2.0 |
-|---|---:|---:|
-| A detail in one article or post: found | 40% | **65%** |
-| A detail in one comment: found | 60% | **88%** |
-| A subject in one month: recall | 0.35 | **1.00** |
-| A subject across all comments: recall | 0.31 | **0.75** |
-| Not in the library: correctly "not found" | 67% | **79%** |
-| **All answerable questions: found** | **53%** | **78%** |
+| | postloom 0.1.0 | postloom 0.2.0 | postloom 0.3.0 |
+|---|---:|---:|---:|
+| A detail in one article or post: found | 40% | 65% | 63% |
+| A detail in one comment: found | 60% | 88% | 82% |
+| A subject in one month: recall | 0.35 | 1.00 | 1.00 |
+| A subject across all comments: recall | 0.31 | 0.75 | 0.75 |
+| Not in the library: correctly "not found" | 67% | 79% | **96%** |
+| **All answerable questions: found** | **53%** | **78%** | **76%** |
+
+0.3.0 moved the default bar for "not found" (see *Strictness* below): two points fewer
+answerable questions found, for 17 points more correct "not found".
 
 What changed, each step measured on this benchmark before it was kept:
 
@@ -72,6 +75,30 @@ What changed, each step measured on this benchmark before it was kept:
    (`src/postloom/domain/periods.py`, no model involved).
 5. **Broad questions** ("what have people said about...") get 16 sources, one per
    article or post, instead of 8.
+
+## Strictness
+
+How sure postloom must be that the library holds an answer is a setting (Settings, or
+`"strictness"` in config.json): **relaxed**, **balanced** (the default) or **strict**.
+Each level is measured on every run:
+
+| | Relaxed | Balanced | Strict |
+|---|---:|---:|---:|
+| Answerable questions: found | 82% | 76% | 75% |
+| Not in the library: correctly "not found" | 71% | 96% | 100% |
+| *Without the reranker (multilingual search):* found | 74% | 71% | 55% |
+| *Without the reranker:* correctly "not found" | 50% | 67% | 88% |
+
+With the reranker, the levels are bars on its score: −8.0, −5.5 and −4.5. The bars were
+recorded for every question at once (`GATE` lines in the run's log): every balanced bar
+from −6.0 to −4.7 says "not found" to 23 of the 24 unanswerable questions, and −5.5
+sits in the middle of that range rather than at an edge. They were still chosen on this
+benchmark, so read them as tuned, not as held-out results.
+
+The one unanswerable question balanced still answers, *"Did anyone comment on my podcast
+interview?"*, reaches the reranker with a comment thread under an announcement post. Taking
+the structural labels ("Comments: thread started by...", "Announcement post") out of the
+passages was tried and made no difference, so the cause is not those labels.
 
 ## What it doesn't show yet
 

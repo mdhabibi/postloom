@@ -6,8 +6,15 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from postloom.application.use_cases import IngestPostCommand
-from postloom.application.use_cases.ask_question import BROAD_SOURCES, NOT_FOUND, PER_ITEM
+from postloom.application.use_cases.ask_question import (
+    BROAD_SOURCES,
+    NOT_FOUND,
+    PER_ITEM,
+    AskQuestion,
+)
 from tests.fakes import FakeChat, FakeReranker, FixedClock
 from tests.home_support import CACHING, library, open_home
 
@@ -149,3 +156,44 @@ def test_an_answer_about_a_period_names_it(tmp_path: Path) -> None:
         answer = c.ask_question().execute("What did I write about caching in March 2026?")
     assert answer.reach is not None and answer.reach.period == "March 2026"
     assert "published in March 2026" in chat.last_prompt
+
+
+def test_strictness_moves_the_bar_for_an_answer(tmp_path: Path) -> None:
+    library(tmp_path)
+    near = FakeReranker(relevant=("caching41",), hit=-1.0)  # just below the bar
+    answered: dict[str, bool] = {}
+    for strictness in ("relaxed", "balanced", "strict"):
+        with open_home(tmp_path, chat=FakeChat(reply="Like this [1]."), reranker=near) as c:
+            ask = AskQuestion(
+                c.chat or FakeChat(),
+                c.search_index,
+                c.repository,
+                c.embedder,
+                LOOSE,
+                reranker=near,
+                strictness=strictness,
+            )
+            answered[strictness] = ask.execute("caching41 threshold").grounded
+    assert answered == {"relaxed": True, "balanced": False, "strict": False}
+
+
+def test_strict_needs_a_clearer_answer_than_balanced(tmp_path: Path) -> None:
+    library(tmp_path)
+    clear = FakeReranker(relevant=("caching41",), hit=0.5)  # above the bar, not by much
+    with open_home(tmp_path, chat=FakeChat(reply="Like this [1]."), reranker=clear) as c:
+        balanced = c.ask_question().execute("caching41 threshold")
+        strict = AskQuestion(
+            c.chat or FakeChat(),
+            c.search_index,
+            c.repository,
+            c.embedder,
+            LOOSE,
+            reranker=clear,
+            strictness="strict",
+        ).execute("caching41 threshold")
+    assert balanced.grounded and not strict.grounded
+
+
+def test_an_unknown_strictness_is_refused(tmp_path: Path) -> None:
+    with open_home(tmp_path, chat=FakeChat()) as c, pytest.raises(ValueError, match="strictness"):
+        AskQuestion(c.chat or FakeChat(), c.search_index, c.repository, None, 0.5, strictness="lax")

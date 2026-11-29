@@ -61,6 +61,7 @@ class SettingsUpdate(_Request):
     owner_name: str | None = Field(default=None, max_length=200)
     """Your name as LinkedIn shows it, to recognise your own replies."""
     ollama_context: int | None = Field(default=None, ge=8192, le=1_048_576)
+    strictness: Literal["relaxed", "balanced", "strict"] | None = None
 
 
 class ConnectionTest(_Request):

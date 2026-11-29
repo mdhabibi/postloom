@@ -270,6 +270,7 @@ def create_app(
                 "home": str(settings.home),
                 "vault": str(settings.vault_dir),
                 "owner_name": settings.owner_name,
+                "strictness": settings.strictness,
                 "provider": None
                 if spec is None
                 else {

@@ -16,6 +16,7 @@ config.json layout (all keys optional)::
       "local_embedding_model": "BAAI/bge-small-en-v1.5",
       "reranking": true,                    # a local model decides "not found" (English)
       "remember_unanswered": true,          # keep questions the library couldn't answer
+      "strictness": "balanced",             # or "relaxed", "strict": when to say "not found"
       "min_similarity": 0.7, "related_similarity": 0.8,
       "monthly_budget_usd": 5,
       "prices": {"my-model": [0.5, 1.5]},   # USD per million tokens, input and output
@@ -55,6 +56,7 @@ LOCAL_EMBEDDING_MODEL_ENV = "POSTLOOM_LOCAL_EMBEDDING_MODEL"
 MIN_SIMILARITY_ENV = "POSTLOOM_MIN_SIMILARITY"
 RERANKING_ENV = "POSTLOOM_RERANKING"
 REMEMBER_UNANSWERED_ENV = "POSTLOOM_REMEMBER_UNANSWERED"
+STRICTNESS_ENV = "POSTLOOM_STRICTNESS"
 RELATED_SIMILARITY_ENV = "POSTLOOM_RELATED_SIMILARITY"
 BUDGET_ENV = "POSTLOOM_MONTHLY_BUDGET"
 OLLAMA_CONTEXT_ENV = "POSTLOOM_OLLAMA_CONTEXT"
@@ -63,6 +65,8 @@ OWNER_NAME_ENV = "POSTLOOM_OWNER_NAME"
 ModelTask = Literal["extraction", "comments", "chat", "reply", "embedding"]
 MODEL_TASKS: tuple[ModelTask, ...] = ("extraction", "comments", "chat", "reply", "embedding")
 EmbeddingMode = Literal["local", "provider", "off"]
+Strictness = Literal["relaxed", "balanced", "strict"]
+STRICTNESS: tuple[Strictness, ...] = ("relaxed", "balanced", "strict")
 """Where search vectors come from: this computer, the provider, or nowhere (keywords only)."""
 KeySource = Literal["environment", "config", "missing", "not-needed"]
 
@@ -111,6 +115,9 @@ class Settings:
     reranking: bool = True
     """With the local English search model, a local cross-encoder decides whether the
     library holds an answer (AskQuestion). Off: the similarity cutoff decides."""
+    strictness: Strictness = "balanced"
+    """How readily a question about the library gets "not found" rather than an answer
+    from passages that may not answer it (AskQuestion)."""
     remember_unanswered: bool = True
     """Keep questions about the library that found nothing, on this computer, so the
     user can see what their library doesn't cover yet."""
@@ -241,6 +248,9 @@ class Settings:
 
         if _env(OWNER_NAME_ENV):
             locked.add("owner_name")
+        strictness = _env(STRICTNESS_ENV) or _str(saved.get("strictness"))
+        if _env(STRICTNESS_ENV):
+            locked.add("strictness")
         mode = _env(EMBEDDINGS_ENV) or _str(saved.get("embeddings"))
         if mode not in ("local", "provider", "off"):
             # Gemini setups from before local embeddings keep the index they built.
@@ -259,6 +269,7 @@ class Settings:
             or DEFAULT_LOCAL_MODEL,
             min_similarity=_float(_env(MIN_SIMILARITY_ENV) or saved.get("min_similarity")),
             reranking=_switch(_env(RERANKING_ENV), saved.get("reranking"), default=True),
+            strictness=strictness if strictness in STRICTNESS else "balanced",
             remember_unanswered=_switch(
                 _env(REMEMBER_UNANSWERED_ENV), saved.get("remember_unanswered"), default=True
             ),
@@ -362,6 +373,7 @@ def save_settings(
     monthly_budget_usd: float | None = UNSET,
     owner_name: str | None = UNSET,
     ollama_context: int | None = UNSET,
+    strictness: str | None = UNSET,
 ) -> None:
     """Change only the given settings in config.json. Keys, URLs and models are stored per
     provider, so switching providers and back keeps each one's setup."""
@@ -372,6 +384,7 @@ def save_settings(
             ("provider", provider, "provider"),
             ("API key", api_key, "api_key"),
             ("your name", owner_name, "owner_name"),
+            ("strictness", strictness, "strictness"),
         )
         if value is not UNSET and lock in current.locked
     ]
@@ -424,6 +437,10 @@ def save_settings(
         if ollama_context is not None and ollama_context < 8192:
             raise ValueError("The Ollama context limit must be at least 8192 tokens.")
         saved["ollama_context"] = ollama_context
+    if strictness is not UNSET:
+        if strictness is not None and strictness not in STRICTNESS:
+            raise ValueError(f"Unknown strictness {strictness!r}.")
+        saved["strictness"] = strictness
     write_config(home, {k: v for k, v in saved.items() if v is not None})
 
 

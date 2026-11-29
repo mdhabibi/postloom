@@ -164,3 +164,23 @@ def test_corrupt_config_is_reported_clearly(tmp_path: Path) -> None:
     config_path(tmp_path).write_text("{not json", encoding="utf-8")
     with pytest.raises(ValueError, match="Could not read"):
         read_config(tmp_path)
+
+
+def test_strictness_is_saved_and_read(tmp_path: Path) -> None:
+    assert Settings.load(tmp_path).strictness == "balanced"
+    save_settings(tmp_path, strictness="strict")
+    assert Settings.load(tmp_path).strictness == "strict"
+    with pytest.raises(ValueError, match="strictness"):
+        save_settings(tmp_path, strictness="lax")
+    update_config(tmp_path, strictness="nonsense")
+    assert Settings.load(tmp_path).strictness == "balanced"
+
+
+def test_strictness_from_the_environment_is_locked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("POSTLOOM_STRICTNESS", "relaxed")
+    settings = Settings.load(tmp_path)
+    assert settings.strictness == "relaxed" and "strictness" in settings.locked
+    with pytest.raises(ValueError, match="environment variable"):
+        save_settings(tmp_path, strictness="strict")
