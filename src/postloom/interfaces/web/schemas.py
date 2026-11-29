@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date
 from typing import Any, Literal
 
@@ -9,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from postloom.adapters.llm.providers import ProviderSpec
 from postloom.application.ports.reviews import Review
+from postloom.application.ports.unanswered import UnansweredQuestion
 from postloom.application.use_cases import (
     Answer,
     ArticleDetail,
@@ -621,6 +623,7 @@ def answer(result: Answer) -> Json:
         "text": result.text,
         "grounded": result.grounded,
         "uncited": result.uncited,
+        "remembered": result.remembered,
         "reach": None
         if result.reach is None
         else {
@@ -694,4 +697,20 @@ def entity_detail(detail: EntityDetail) -> Json:
     return {
         **entity(detail.entity, len(detail.mentions)),
         "mentions": [{**item_ref(m.item), "evidence": m.evidence} for m in detail.mentions],
+    }
+
+
+def unanswered(questions: Sequence[UnansweredQuestion], *, remembering: bool) -> Json:
+    return {
+        "remembering": remembering,
+        "questions": [
+            {
+                "text": q.text,
+                "key": q.key,
+                "times": q.times,
+                "first_asked": q.first_asked.isoformat(),
+                "last_asked": q.last_asked.isoformat(),
+            }
+            for q in questions
+        ],
     }

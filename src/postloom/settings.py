@@ -15,6 +15,7 @@ config.json layout (all keys optional)::
       "embeddings": "local",                # or "provider", or "off" (keywords only)
       "local_embedding_model": "BAAI/bge-small-en-v1.5",
       "reranking": true,                    # a local model decides "not found" (English)
+      "remember_unanswered": true,          # keep questions the library couldn't answer
       "min_similarity": 0.7, "related_similarity": 0.8,
       "monthly_budget_usd": 5,
       "prices": {"my-model": [0.5, 1.5]},   # USD per million tokens, input and output
@@ -53,6 +54,7 @@ EMBEDDINGS_ENV = "POSTLOOM_EMBEDDINGS"
 LOCAL_EMBEDDING_MODEL_ENV = "POSTLOOM_LOCAL_EMBEDDING_MODEL"
 MIN_SIMILARITY_ENV = "POSTLOOM_MIN_SIMILARITY"
 RERANKING_ENV = "POSTLOOM_RERANKING"
+REMEMBER_UNANSWERED_ENV = "POSTLOOM_REMEMBER_UNANSWERED"
 RELATED_SIMILARITY_ENV = "POSTLOOM_RELATED_SIMILARITY"
 BUDGET_ENV = "POSTLOOM_MONTHLY_BUDGET"
 OLLAMA_CONTEXT_ENV = "POSTLOOM_OLLAMA_CONTEXT"
@@ -109,6 +111,9 @@ class Settings:
     reranking: bool = True
     """With the local English search model, a local cross-encoder decides whether the
     library holds an answer (AskQuestion). Off: the similarity cutoff decides."""
+    remember_unanswered: bool = True
+    """Keep questions about the library that found nothing, on this computer, so the
+    user can see what their library doesn't cover yet."""
     monthly_budget_usd: float | None = None
     prices: Mapping[str, Price] = field(default_factory=dict[str, Price])
     ollama_context: int = DEFAULT_CONTEXT_LIMIT
@@ -254,6 +259,9 @@ class Settings:
             or DEFAULT_LOCAL_MODEL,
             min_similarity=_float(_env(MIN_SIMILARITY_ENV) or saved.get("min_similarity")),
             reranking=_switch(_env(RERANKING_ENV), saved.get("reranking"), default=True),
+            remember_unanswered=_switch(
+                _env(REMEMBER_UNANSWERED_ENV), saved.get("remember_unanswered"), default=True
+            ),
             related_similarity=_float(
                 _env(RELATED_SIMILARITY_ENV) or saved.get("related_similarity")
             ),

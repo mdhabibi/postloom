@@ -226,6 +226,20 @@ def test_ask_about_an_article_returns_cited_sources(tmp_path: Path) -> None:
     assert answer["reach"] is None  # only questions about the whole library have one
 
 
+def test_questions_the_library_could_not_answer_can_be_listed_and_forgotten(
+    tmp_path: Path,
+) -> None:
+    client = client_for(tmp_path)  # an empty library: nothing can be answered
+    for question in ("zebra migration patterns?", "quantum knitting?"):
+        answer = client.post("/api/ask", json_body={"question": question}).json
+        assert answer["remembered"] is True
+    listed = client.get("/api/unanswered?limit=1").json
+    assert listed["remembering"] is True and len(listed["questions"]) == 1
+    left = client.delete("/api/unanswered?question=Zebra%20migration%20patterns").json
+    assert [q["text"] for q in left["questions"]] == ["quantum knitting?"]
+    assert client.delete("/api/unanswered?all=1").json["questions"] == []
+
+
 def test_ask_about_the_library_says_how_much_it_read(tmp_path: Path) -> None:
     client = client_for(tmp_path, chat=FakeChat(reply="Hit rate [1]."))
     ingest(client)

@@ -7,6 +7,12 @@ data is stored; postloom upgrades your data folder itself when it starts.
 
 ## [Unreleased]
 
+### Added
+- **Not in your library yet**: questions about your library that found nothing are kept
+  on this computer and listed on Home and on their own page, most asked first, as a
+  list of what you haven't written about yet. A question leaves the list once it gets
+  an answer; forget one, clear them all, or turn it off with `remember_unanswered`.
+
 ## [0.2.0] - 2026-11-28
 
 Answers that draw on more of your library, measured. On a new benchmark of a fictional

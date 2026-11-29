@@ -677,6 +677,20 @@ def create_app(
         )
         return JSONResponse(schemas.answer(result))
 
+    def unanswered(request: Request) -> Response:
+        limit = request.query_params.get("limit")
+        found = state.container.unanswered()
+        questions = found.list(int(limit) if limit and limit.isdigit() else None)
+        return JSONResponse(schemas.unanswered(questions, remembering=found.remembering))
+
+    def forget_unanswered(request: Request) -> Response:
+        found = state.container.unanswered()
+        if request.query_params.get("all") == "1":
+            found.clear()
+        else:
+            found.forget(request.query_params.get("question", ""))
+        return unanswered(request)
+
     def preview_comments(request: Request, body: schemas.CommentsPreviewRequest) -> Response:
         owner = state.settings.owner_name or None
         preview = state.container.preview_comments().execute(
@@ -876,6 +890,8 @@ def create_app(
         Route("/api/entity/merge", api(entity_merge, schemas.EntityMerge), methods=["POST"]),
         Route("/api/search", api(search)),
         Route("/api/ask", api(ask, schemas.AskRequest), methods=["POST"]),
+        Route("/api/unanswered", api(unanswered)),
+        Route("/api/unanswered", api(forget_unanswered), methods=["DELETE"]),
         Route(
             "/api/comments/preview",
             api(preview_comments, schemas.CommentsPreviewRequest),
