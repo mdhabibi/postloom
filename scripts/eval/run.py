@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
@@ -92,6 +93,8 @@ class GateRecorder:
     def __init__(self, inner: Reranker) -> None:
         self._inner = inner
         self.top: tuple[float, str] | None = None
+        self.plain_top: float | None = None
+        """The best score with the structural labels taken out of the passages."""
 
     @property
     def name(self) -> str:
@@ -106,7 +109,17 @@ class GateRecorder:
         if scores:
             best = max(range(len(scores)), key=scores.__getitem__)
             self.top = (scores[best], passages[best])
+            self.plain_top = max(self._inner.scores(query, [_unlabelled(p) for p in passages]))
         return scores
+
+
+_LABELS = re.compile(
+    r"Comments: thread started by [^.:]+\.\s*|Announcement post\.\s*|(?<=\. )Post\.\s*"
+)
+
+
+def _unlabelled(passage: str) -> str:
+    return _LABELS.sub("", passage)
 
 
 def gate_rows(
@@ -121,11 +134,13 @@ def gate_rows(
         ask = c.ask_question()
         for q in asked:
             recorder.top = None
+            recorder.plain_top = None
             given: list[str] = []
             for source in ask.sources(q.text):
                 if source.article_id is not None and source.article_id not in given:
                     given.append(source.article_id)
             score, passage = recorder.top or (None, "")
+            plain = recorder.plain_top
             rows.append(
                 {
                     "kind": q.kind,
@@ -134,6 +149,7 @@ def gate_rows(
                     "given": given,
                     "top_score": score,
                     "top_passage": passage[:160],
+                    "plain_score": plain,
                 }
             )
     return rows
