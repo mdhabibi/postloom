@@ -94,6 +94,7 @@ MAX_CONVERSATIONS = 6
 MAX_OVERVIEW_ARTICLES = 150
 MAX_OVERVIEW_PEOPLE = 15
 KEYWORD_COVERAGE = 0.5
+STRICT_COVERAGE = 0.67
 """A keyword match counts as evidence when the passage contains at least this share of
 the question's distinctive words. Any single common word matches something; this keeps
 "what is the capital of France" from dragging in a passage that merely says "what"."""
@@ -101,6 +102,11 @@ NOT_FOUND = (
     "I couldn't find anything about this in your articles, posts or comments. Try "
     "different words, or open a specific article and ask about it there."
 )
+STRICTNESS_SHIFT = {"relaxed": -2.5, "balanced": 0.0, "strict": 1.0}
+"""How far each strictness moves the reranker's "is there an answer" bar, from the
+model's own (LocalReranker.RELEVANT_SCORE). Measured on the benchmark: docs/benchmark.md."""
+CUTOFF_SHIFT = {"relaxed": -0.02, "balanced": 0.0, "strict": 0.02}
+"""The same for the similarity cut-off, when no reranker decides."""
 
 SYSTEM_PROMPT = """\
 You are postloom, an assistant that answers questions about the user's own LinkedIn \
@@ -242,6 +248,7 @@ class AskQuestion:
         reranker: Reranker | None = None,
         clock: Clock | None = None,
         unanswered: UnansweredLog | None = None,
+        strictness: str = "balanced",
     ) -> None:
         self._chat = chat
         self._index = index
@@ -252,6 +259,9 @@ class AskQuestion:
         self._reranker = reranker
         self._clock = clock
         self._unanswered = unanswered
+        if strictness not in STRICTNESS_SHIFT:
+            raise ValueError(f"Unknown strictness {strictness!r}.")
+        self._strictness = strictness
 
     def execute(
         self,
@@ -580,10 +590,11 @@ class AskQuestion:
             except ProviderError:
                 scores = None  # e.g. the model can't be downloaded: fall back
             if scores:
-                return max(scores) >= self._reranker.relevant_score
-        return any(
-            c.similarity >= self._min_similarity or c.coverage >= KEYWORD_COVERAGE for c in pool
-        )
+                bar = self._reranker.relevant_score + STRICTNESS_SHIFT[self._strictness]
+                return max(scores) >= bar
+        cutoff = self._min_similarity + CUTOFF_SHIFT[self._strictness]
+        coverage = KEYWORD_COVERAGE if self._strictness != "strict" else STRICT_COVERAGE
+        return any(c.similarity >= cutoff or c.coverage >= coverage for c in pool)
 
     def _overview(self) -> str:
         """The library at a glance: enough to count, list and compare."""

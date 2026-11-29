@@ -139,6 +139,8 @@ class FakeReranker:
     relevant: tuple[str, ...] = ()
     broken: bool = False
     read: list[str] = field(default_factory=list[str])
+    hit: float = 5.0
+    """The score of a relevant passage; the bar is 0."""
 
     @property
     def name(self) -> str:
@@ -152,7 +154,7 @@ class FakeReranker:
         if self.broken:
             raise ProviderUnavailableError("The fake reranker is broken.")
         self.read += passages
-        return [5.0 if any(r in p for r in self.relevant) else -5.0 for p in passages]
+        return [self.hit if any(r in p for r in self.relevant) else -5.0 for p in passages]
 
 
 @dataclass

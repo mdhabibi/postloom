@@ -106,6 +106,11 @@ wasn't everything: *"Read the closest 8 articles and posts of 23 that match. Ask
 narrowly to see the rest."* The model is told the same, so a summary doesn't pass for
 the whole story.
 
+How readily postloom says "not found" is up to you: Settings → **When to say "not
+found"**. *Strict* says it sooner, for when an answer from a passage that only touches
+the subject would be costly; *relaxed* answers more. The
+[benchmark](benchmark.md#strictness) shows what each level gains and costs.
+
 When a question about your library finds nothing, postloom keeps it: the Home page lists
 them under **Not in your library yet**, most asked first, with a page for all of them
 (`#/unanswered`). They show what you haven't written about yet, or where your answer is
@@ -263,6 +268,7 @@ handy for servers and scripts.
 | Language of your writing (local search model) | `POSTLOOM_LOCAL_EMBEDDING_MODEL` | English (`BAAI/bge-small-en-v1.5`); choose **Many languages** in Settings for `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` |
 | Minimum similarity for a meaning-based match | `POSTLOOM_MIN_SIMILARITY` | calibrated per embedding model |
 | A local model decides "not found" (English search) | `POSTLOOM_RERANKING` (`0` to turn off) | on |
+| When to say "not found": `relaxed`, `balanced`, `strict` | `POSTLOOM_STRICTNESS` | `balanced` |
 | Keep questions the library couldn't answer | `POSTLOOM_REMEMBER_UNANSWERED` (`0` to turn off) | on |
 | Similarity needed to suggest a related article | `POSTLOOM_RELATED_SIMILARITY` | calibrated per embedding model |
 | Monthly budget in US dollars | `POSTLOOM_MONTHLY_BUDGET` | none |

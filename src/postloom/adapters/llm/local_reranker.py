@@ -21,10 +21,11 @@ from typing import Any
 from postloom.application.errors import ProviderUnavailableError
 
 DEFAULT_RERANKER = "Xenova/ms-marco-MiniLM-L-6-v2"
-RELEVANT_SCORE = -7.0
-"""The lowest score at which the best passage counts as an answer, for the default model.
-Chosen on the retrieval benchmark (scripts/eval): below it, questions about things the
-library doesn't hold; above it, almost every answerable one."""
+RELEVANT_SCORE = -5.5
+"""The lowest score at which the best passage counts as an answer, for the default model
+at the default strictness. Chosen on the retrieval benchmark (scripts/eval): every
+"balanced" bar from -6.0 to -4.7 says "not found" to 23 of its 24 unanswerable
+questions, and -5.5 sits in the middle, away from both edges."""
 
 
 class LocalReranker:
