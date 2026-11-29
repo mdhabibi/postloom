@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
@@ -35,7 +34,7 @@ from postloom.application.ports.search_index import ChunkHit
 from postloom.application.use_cases.search_content import article_for
 from postloom.bootstrap import Container, build_container
 from postloom.domain.text import plain_letters
-from postloom.settings import Settings
+from postloom.settings import STRICTNESS, Settings, Strictness
 from scripts.eval.library import Question, build
 from tests.fakes import FakeChat, FakeEmbedder
 
@@ -93,8 +92,6 @@ class GateRecorder:
     def __init__(self, inner: Reranker) -> None:
         self._inner = inner
         self.top: tuple[float, str] | None = None
-        self.plain_top: float | None = None
-        """The best score with the structural labels taken out of the passages."""
 
     @property
     def name(self) -> str:
@@ -109,17 +106,7 @@ class GateRecorder:
         if scores:
             best = max(range(len(scores)), key=scores.__getitem__)
             self.top = (scores[best], passages[best])
-            self.plain_top = max(self._inner.scores(query, [_unlabelled(p) for p in passages]))
         return scores
-
-
-_LABELS = re.compile(
-    r"Comments: thread started by [^.:]+\.\s*|Announcement post\.\s*|(?<=\. )Post\.\s*"
-)
-
-
-def _unlabelled(passage: str) -> str:
-    return _LABELS.sub("", passage)
 
 
 def gate_rows(
@@ -134,13 +121,11 @@ def gate_rows(
         ask = c.ask_question()
         for q in asked:
             recorder.top = None
-            recorder.plain_top = None
             given: list[str] = []
             for source in ask.sources(q.text):
                 if source.article_id is not None and source.article_id not in given:
                     given.append(source.article_id)
             score, passage = recorder.top or (None, "")
-            plain = recorder.plain_top
             rows.append(
                 {
                     "kind": q.kind,
@@ -149,7 +134,6 @@ def gate_rows(
                     "given": given,
                     "top_score": score,
                     "top_passage": passage[:160],
-                    "plain_score": plain,
                 }
             )
     return rows
@@ -165,10 +149,14 @@ def embedder_for(name: str, models: Path) -> EmbeddingProvider:
 
 
 def measure(
-    home: Path, embedder: EmbeddingProvider, asked: list[Question], reranker: Reranker | None
+    home: Path,
+    embedder: EmbeddingProvider,
+    asked: list[Question],
+    reranker: Reranker | None,
+    strictness: Strictness = "balanced",
 ) -> list[Result]:
     results: list[Result] = []
-    settings = replace(Settings.load(home), reranking=reranker is not None)
+    settings = replace(Settings.load(home), reranking=reranker is not None, strictness=strictness)
     with build_container(settings, embedder=embedder, chat=FakeChat(), reranker=reranker) as c:
         ask = c.ask_question()
         for q in asked:
@@ -286,14 +274,19 @@ def main() -> None:
     started = time.monotonic()
     asked = build(args.home, embedder)
     print(f"Built the library in {time.monotonic() - started:.0f} s.")
-    variants: dict[str, Reranker | None] = {"similarity cut-off": None}
+    deciders: dict[str, Reranker | None] = {"similarity cut-off": None}
     if args.embedder == "local":
-        variants["local reranker"] = LocalReranker(args.models)
+        deciders["local reranker"] = LocalReranker(args.models)
+    variants: list[tuple[str, Reranker | None, Strictness]] = [
+        (f"{decider}, {strictness}", reranker, strictness)
+        for decider, reranker in deciders.items()
+        for strictness in STRICTNESS
+    ]
     args.out.mkdir(parents=True, exist_ok=True)
     sections: list[str] = []
-    for label, reranker in variants.items():
-        results = measure(args.home, embedder, asked, reranker)
-        sections.append(report(results, f"{embedder.name}, {label} decides 'not found'"))
+    for label, reranker, strictness in variants:
+        results = measure(args.home, embedder, asked, reranker, strictness)
+        sections.append(report(results, f"{embedder.name}, {label}"))
         rows = [
             {
                 "kind": r.question.kind,
@@ -313,7 +306,7 @@ def main() -> None:
         name = label.replace(" ", "-")
         (args.out / f"results-{name}.json").write_text(json.dumps(rows, indent=1), "utf-8")
     if args.embedder == "local":
-        reranker = variants["local reranker"]
+        reranker = deciders["local reranker"]
         assert reranker is not None
         for row in gate_rows(args.home, embedder, asked, reranker):
             print("GATE " + json.dumps(row, ensure_ascii=False))

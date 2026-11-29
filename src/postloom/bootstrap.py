@@ -149,6 +149,8 @@ class Container:
     """Says what an image shows, so it can be searched; needs a model."""
     min_similarity: float = 0.0
     reranker: Reranker | None = None
+    strictness: str = "balanced"
+    """How readily library questions get "not found"; see AskQuestion."""
     unanswered_log: UnansweredLog | None = None
     """Questions about the library that found nothing; None when the user turned it off."""
     related_similarity: float = 0.75
@@ -278,6 +280,7 @@ class Container:
             reranker=self.reranker,
             clock=self.clock,
             unanswered=self.unanswered_log,
+            strictness=self.strictness,
         )
 
     def unanswered(self) -> UnansweredQuestions:
@@ -475,6 +478,7 @@ def build_container(
         monthly_budget_usd=settings.monthly_budget_usd,
         english_only_search=english_only,
         reranker=reranker,
+        strictness=settings.strictness,
         unanswered_log=SqliteUnansweredLog(database) if settings.remember_unanswered else None,
         not_configured=setup_hint(settings),
         closers=(database.close,),
