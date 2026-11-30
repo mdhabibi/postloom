@@ -58,9 +58,9 @@ def _kind(answers: list[str]) -> str:
 
 
 def overlap(a: str, b: str) -> float:
-    """Shared content words over the shorter question's: near 1 means one copies the other."""
+    """Shared content words over the longer question's: near 1 means one copies the other."""
     wa, wb = _words(a), _words(b)
-    return len(wa & wb) / min(len(wa), len(wb)) if wa and wb else 0.0
+    return len(wa & wb) / max(len(wa), len(wb)) if wa and wb else 0.0
 
 
 def _words(text: str) -> set[str]:

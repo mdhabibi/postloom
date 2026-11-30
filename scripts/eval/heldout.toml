@@ -7,3 +7,251 @@
 #                            # [] when the library doesn't hold one
 # kind = "comment"           # optional: fact, comment, when, broad or absent
 # writer = "B"               # a letter per writer, to compare writers
+
+# Held-out questions, writer A
+
+# ---------- fact ----------
+[[question]]
+text = "What similarity cutoff did I settle on for counting a semantic cache hit?"
+answers = ["A01"]
+kind = "fact"
+writer = "A"
+
+[[question]]
+text = "When we trimmed the agent's toolset, how many tools did it go from and to, and what did that do to task success?"
+answers = ["A03"]
+kind = "fact"
+writer = "A"
+
+[[question]]
+text = "Which chunking change improved our recall at 5, and by how much?"
+answers = ["A12"]
+kind = "fact"
+writer = "A"
+
+[[question]]
+text = "How long did the LoRA training run for the small classification model take, and on what hardware?"
+answers = ["A05"]
+kind = "fact"
+writer = "A"
+
+[[question]]
+text = "Of the injections our red team got working, how many arrived through retrieved documents?"
+answers = ["A06"]
+kind = "fact"
+writer = "A"
+
+[[question]]
+text = "What's the maximum number of tool calls we allow in a single agent run?"
+answers = ["P23"]
+kind = "fact"
+writer = "A"
+
+[[question]]
+text = "Below what model confidence do we send a scanned page to a human reviewer?"
+answers = ["P69"]
+kind = "fact"
+writer = "A"
+
+[[question]]
+text = "At roughly what daily token volume did I say a hosted API becomes cheaper than running our own GPUs?"
+answers = ["P67"]
+kind = "fact"
+writer = "A"
+
+# ---------- comment ----------
+[[question]]
+text = "Mira mentioned switching caching off completely for one kind of question. What was the reason?"
+answers = ["P51"]
+kind = "comment"
+writer = "A"
+
+[[question]]
+text = "What did Hana find in her thesis about how often an LLM judge agrees with people when numbers are involved?"
+answers = ["P12"]
+kind = "comment"
+writer = "A"
+
+[[question]]
+text = "Who told me about a bug bounty payout for a hidden injection, and how was it hidden?"
+answers = ["P56"]
+kind = "comment"
+writer = "A"
+
+[[question]]
+text = "What did Jonah say went wrong when running LoRA fine-tuning on spot instances?"
+answers = ["P15"]
+kind = "comment"
+writer = "A"
+
+[[question]]
+text = "Aiko described how their agent handles refunds with a person in the loop. What was the setup and the result?"
+answers = ["P33"]
+kind = "comment"
+writer = "A"
+
+# ---------- when ----------
+[[question]]
+text = "What did I post about supporting other languages in February 2026?"
+answers = ["P20"]
+kind = "when"
+writer = "A"
+
+[[question]]
+text = "What did I write about running agents in production between March and May 2026?"
+answers = ["P23", "P33", "A13"]
+kind = "when"
+writer = "A"
+
+[[question]]
+text = "Over the summer of 2026 (June to August), what did I publish on GPU serving and inference costs?"
+answers = ["A17", "P47", "P57"]
+kind = "when"
+writer = "A"
+
+[[question]]
+text = "What did I write about document scanning and vision models in October and November 2026?"
+answers = ["P69", "A29", "P79"]
+kind = "when"
+writer = "A"
+
+# ---------- broad ----------
+[[question]]
+text = "What have commenters from Helios Health shared on my posts?"
+answers = ["A05", "P58"]
+kind = "broad"
+writer = "A"
+
+[[question]]
+text = "Where have people commented on the idea of having the model's emails wait in an outbox for a person to send?"
+answers = ["P06", "A06", "P16", "P36", "A16", "P46", "P66", "A26"]
+kind = "broad"
+writer = "A"
+
+[[question]]
+text = "What have commenters said about scaling GPUs to zero at night?"
+answers = ["P07", "P17", "A07", "P37", "A17", "P57", "P67", "P77"]
+kind = "broad"
+writer = "A"
+
+# ---------- absent (close to subjects) ----------
+[[question]]
+text = "Which reranker model did we end up using in production?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "Which inference server or serving framework do we run our self-hosted model on?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "How do we strip personal data out of user messages before they reach the model?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "Did I write anything about streaming responses or time to first token?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "Have I ever written about building a knowledge graph to improve retrieval?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "What did I say about whether long context windows make RAG unnecessary?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "Did we try speech-to-text or a voice interface for the support assistant?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "How do we A/B test two prompt versions against each other with live users?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "Did we experiment with DPO or other preference-based fine-tuning?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "How do we rate-limit users who hammer the chatbot with requests?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "What's the energy use or carbon footprint of our GPU fleet?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "How much did it cost to re-embed the whole corpus when we switched embedding models?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "Do we automatically fail over to a second LLM provider when the main API goes down?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "How much overlap do we use between neighbouring chunks?"
+answers = []
+kind = "absent"
+writer = "A"
+
+# ---------- off-topic ----------
+[[question]]
+text = "What's a good hydration ratio for a beginner sourdough loaf?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "How many weeks should a training plan for a first marathon be?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "Which hut-to-hut hikes in the Dolomites are best in September?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "What expenses can a freelancer deduct on their tax return?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "Who won the last football World Cup?"
+answers = []
+kind = "absent"
+writer = "A"
+
+[[question]]
+text = "What's the fastest way to learn to read Japanese kana?"
+answers = []
+kind = "absent"
+writer = "A"
