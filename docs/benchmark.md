@@ -109,8 +109,10 @@ passages was tried and made no difference, so the cause is not those labels.
   the reranker is off (it reads English) and the similarity cut-off decides "not
   found", which scores 71% found and 67% correctly empty on this benchmark.
 - **Your library.** The benchmark is invented, and its questions were written by the
-  same person as its text. Real questions are messier; the numbers are a floor to
-  improve on, not a promise.
+  same person as its text. A held-out set, written by others from the library alone and
+  never used for tuning, is scored next to it on every run
+  ([how to write held-out questions](../scripts/eval/HELDOUT.md)). Real questions are
+  messier; the numbers are a floor to improve on, not a promise.
 - **Completeness for broad questions** is 0.75: an answer about everything said on a
   subject still sees about three quarters of it. When it reads only part of what
   matched, the answer says so ("the closest 16 of 23 articles and posts").

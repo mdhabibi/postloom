@@ -1,0 +1,9 @@
+# Held-out questions for the retrieval benchmark: see scripts/eval/HELDOUT.md.
+# Written without seeing the benchmark's own questions; never used to tune settings.
+#
+# [[question]]
+# text = "the question, as you would ask it"
+# answers = ["P17"]          # the articles (A..) and posts (P..) that hold the answer;
+#                            # [] when the library doesn't hold one
+# kind = "comment"           # optional: fact, comment, when, broad or absent
+# writer = "B"               # a letter per writer, to compare writers
