@@ -36,13 +36,13 @@ Put them in `scripts/eval/heldout.toml`, or send them in any form with the refer
 
 ```toml
 [[question]]
-text = "Who was worried about how the cache handles German?"
+text = "<a question the library answers>"
 answers = ["P23"]            # every article (A..) or post (P..) that holds the answer
 kind = "comment"             # fact, comment, when, broad or absent (optional)
 writer = "B"                 # one letter per writer
 
 [[question]]
-text = "Did I ever write about GDPR deletion in the vector store?"
+text = "<a question the library does not answer>"
 answers = []                 # not in the library
 ```
 
