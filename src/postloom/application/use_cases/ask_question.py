@@ -586,7 +586,7 @@ class AskQuestion:
         if self._reranker is not None:
             top = pool[:RERANKED]
             try:
-                scores = self._reranker.scores(question, [c.text for c in top])
+                scores = self._reranker.scores(question, [_statements(c.text) for c in top])
             except ProviderError:
                 scores = None  # e.g. the model can't be downloaded: fall back
             if scores:
@@ -746,3 +746,13 @@ def _cited(text: str, sources: Sequence[Source]) -> tuple[Source, ...]:
     by_number = {s.number: s for s in sources}
     numbers = sorted({int(n) for n in _CITATION.findall(text)})
     return tuple(by_number[n] for n in numbers if n in by_number)
+
+
+_SENTENCE = re.compile(r"[^.!?\n]*[.!?]+|[^.!?\n]+")
+
+
+def _statements(text: str) -> str:
+    """The passage without its questions. A comment asking the same thing as the user is
+    the closest match a cross-encoder can find, and no answer at all."""
+    kept = [s for s in _SENTENCE.findall(text) if not s.rstrip().endswith("?")]
+    return " ".join(s.strip() for s in kept if s.strip())
