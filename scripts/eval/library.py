@@ -62,6 +62,8 @@ class Item:
     facts: list[int] = field(default_factory=list[int])
     comment_facts: list[int] = field(default_factory=list[int])
     id: str = ""
+    ref: str = ""
+    """A01-A30 for articles, P01-P80 for posts, by date: how question writers name it."""
 
     @property
     def text(self) -> str:
@@ -83,7 +85,12 @@ def plan(seed: int = 7) -> list[Item]:
         items.append(_post(theme, n, day, rng))
     for item in items:
         _discuss(item, rng)
-    return sorted(items, key=lambda it: it.day)
+    items.sort(key=lambda it: it.day)
+    counts = {"article": 0, "post": 0}
+    for item in items:
+        counts[item.kind] += 1
+        item.ref = f"{item.kind[0].upper()}{counts[item.kind]:02d}"
+    return items
 
 
 def _article(theme: Theme, n: int, day: date, rng: random.Random) -> Item:
@@ -260,6 +267,11 @@ def questions(items: list[Item]) -> list[Question]:
 
 def build(home: Path, embedder: EmbeddingProvider, seed: int = 7) -> list[Question]:
     """Build the library in ``home`` and return the questions about it."""
+    return questions(build_library(home, embedder, seed))
+
+
+def build_library(home: Path, embedder: EmbeddingProvider, seed: int = 7) -> list[Item]:
+    """Build the library in ``home`` and return its items, with their ids."""
     if home.exists():
         shutil.rmtree(home)
     home.mkdir(parents=True)
@@ -318,4 +330,4 @@ def build(home: Path, embedder: EmbeddingProvider, seed: int = 7) -> list[Questi
                 drafts = c.preview_comments().execute(post.id, pasted, OWNER)
                 c.save_comments().execute(post.id, drafts.messages)
         clock.advance(hours=1)
-    return questions(items)
+    return items

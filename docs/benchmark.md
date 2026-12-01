@@ -85,7 +85,7 @@ Each level is measured on every run:
 | | Relaxed | Balanced | Strict |
 |---|---:|---:|---:|
 | Answerable questions: found | 82% | 76% | 75% |
-| Not in the library: correctly "not found" | 71% | 96% | 100% |
+| Not in the library: correctly "not found" | 75% | 96% | 100% |
 | *Without the reranker (multilingual search):* found | 74% | 71% | 55% |
 | *Without the reranker:* correctly "not found" | 50% | 67% | 88% |
 
@@ -100,6 +100,43 @@ interview?"*, reaches the reranker with a comment thread under an announcement p
 the structural labels ("Comments: thread started by...", "Announcement post") out of the
 passages was tried and made no difference, so the cause is not those labels.
 
+## Tuned vs held out
+
+The settings above were chosen on the benchmark's own questions. To see how much of that
+is fitted to their wording, 40 more questions were written by a separate writer who saw
+only the library (`scripts/eval/export.py`), never the benchmark's questions: 20 with
+an answer, 14 without one but close to the library's subjects, and 6 off-topic
+(`scripts/eval/heldout.toml`, [how they were written](../scripts/eval/HELDOUT.md)). They
+are never used to choose a setting. Both sets are scored on every run:
+
+| Answerable found / correctly "not found" | Benchmark (144) | Held out (40) |
+|---|---:|---:|
+| Relaxed | 82% / 75% | 100% / 45% |
+| **Balanced** (default) | **76% / 96%** | **100% / 70%** |
+| Strict | 75% / 100% | 100% / 80% |
+| *Without the reranker, balanced* | 71% / 67% | 90% / 45% |
+
+What this shows:
+
+- **Finding the answer holds up.** Every answerable held-out question had a right source
+  among those given, at every level.
+- **"Not found" was fitted to the benchmark's wording.** The off-topic questions all get
+  "not found"; of the 14 near-topic ones, 6 still get sources at the default. 96% is
+  what the tuned set says; about 70% is the better estimate for questions asked another
+  way.
+- **Why.** The cross-encoder judges whether a passage is *about* the question, not
+  whether it *answers* it. "Which reranker model did we use?" finds passages about
+  rerankers, including comments asking exactly that, and the library never says which.
+
+One change was decided before measuring it, and kept: the "not found" check now ignores
+sentences that are questions, since a comment asking the user's question is the closest
+match a cross-encoder can find and no answer. It changed no default number (76/96 and
+100/70), raised strict on the held-out set from 75% to 80% and relaxed on the benchmark
+from 71% to 75%, and lowered nothing. It did not fix the reranker question.
+
+The held-out results have now been seen once, after that single change. Further
+changes to "not found" will need fresh held-out questions to be judged fairly.
+
 ## What it doesn't show yet
 
 - **The answers themselves.** Citations are checked mechanically (a cited passage must
@@ -108,9 +145,10 @@ passages was tried and made no difference, so the cause is not those labels.
 - **Other languages.** The questions are English. With the multilingual search model
   the reranker is off (it reads English) and the similarity cut-off decides "not
   found", which scores 71% found and 67% correctly empty on this benchmark.
-- **Your library.** The benchmark is invented, and its questions were written by the
-  same person as its text. Real questions are messier; the numbers are a floor to
-  improve on, not a promise.
+- **Your library.** The benchmark is invented. Its own questions were written by the
+  same person as its text; the held-out ones by a separate writer, but still an AI
+  model, from the same invented library. Real questions are messier; the numbers are a
+  floor to improve on, not a promise.
 - **Completeness for broad questions** is 0.75: an answer about everything said on a
   subject still sees about three quarters of it. When it reads only part of what
   matched, the answer says so ("the closest 16 of 23 articles and posts").

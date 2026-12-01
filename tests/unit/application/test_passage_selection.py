@@ -197,3 +197,11 @@ def test_strict_needs_a_clearer_answer_than_balanced(tmp_path: Path) -> None:
 def test_an_unknown_strictness_is_refused(tmp_path: Path) -> None:
     with open_home(tmp_path, chat=FakeChat()) as c, pytest.raises(ValueError, match="strictness"):
         AskQuestion(c.chat or FakeChat(), c.search_index, c.repository, None, 0.5, strictness="lax")
+
+
+def test_a_comment_asking_the_same_question_is_not_an_answer() -> None:
+    from postloom.application.use_cases.ask_question import statements
+
+    passage = "Great post. Which reranker do you use in production? We tried two.\nAny numbers?"
+    assert statements(passage) == "Great post. We tried two."
+    assert statements("Which reranker do you use?") == ""
