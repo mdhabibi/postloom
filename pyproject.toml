@@ -46,6 +46,8 @@ postloom = "postloom.interfaces.cli.main:main"
 
 [project.urls]
 Homepage = "https://postloom-app.vercel.app/"
+Documentation = "https://github.com/mdhabibi/postloom/blob/main/docs/guide.md"
+Benchmark = "https://github.com/mdhabibi/postloom/blob/main/docs/benchmark.md"
 Source = "https://github.com/mdhabibi/postloom"
 Issues = "https://github.com/mdhabibi/postloom/issues"
 Changelog = "https://github.com/mdhabibi/postloom/blob/main/CHANGELOG.md"
