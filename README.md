@@ -10,6 +10,7 @@ A private, local-first memory of your articles, posts, every comment under them 
 people who wrote them: search, chat, a knowledge graph and reply drafts, with any AI model
 or none.
 
+[![PyPI](https://img.shields.io/pypi/v/postloom?label=PyPI&color=3775a9)](https://pypi.org/project/postloom/)
 [![CI](https://github.com/mdhabibi/postloom/actions/workflows/ci.yml/badge.svg)](https://github.com/mdhabibi/postloom/actions/workflows/ci.yml)
 [![Python 3.11 to 3.14](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-3776ab)](#install)
 [![Mac, Windows, Linux](https://img.shields.io/badge/runs%20on-Mac%20%7C%20Windows%20%7C%20Linux-555)](#install)
@@ -142,8 +143,9 @@ for postloom, so it never changes the Python on your computer. Everything else p
 needs (its database, search engine and local search model) is inside it or downloaded on
 first use: there is no database server to install.
 
-**For developers:** `uvx postloom start` runs it from PyPI, `uv tool install postloom` keeps
-it installed, and `uv sync && uv run postloom start` runs a clone.
+**For developers:** postloom is on [PyPI](https://pypi.org/project/postloom/).
+`pip install postloom` or `uv tool install postloom` installs it, `uvx postloom start` runs
+it without installing, and `uv sync && uv run postloom start` runs a clone.
 
 ## Getting started
 
