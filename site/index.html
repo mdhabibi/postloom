@@ -221,8 +221,9 @@ kbd {
 }
 .copy { padding: 0.85rem 1.3rem; }
 .stuck { margin-top: 1.5rem; color: var(--soft); font-size: 0.98rem; max-width: 50rem; }
-.after { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2.5rem; color: var(--soft); font-size: 0.98rem; }
+.after { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.25rem; margin-top: 2.5rem; color: var(--soft); font-size: 0.98rem; }
 .after strong { color: var(--ink); display: block; margin-bottom: 0.25rem; }
+.after code { white-space: nowrap; font-size: 0.9em; }
 
 /* faq */
 .faq { display: grid; gap: 0; max-width: 50rem; }
@@ -488,6 +489,7 @@ footer.site a { color: var(--soft); }
         <p><strong>Update</strong>Do the same steps again. Your library is never touched.</p>
         <p><strong>Connect a model</strong>Settings walks you through it: a free Gemini key, any other provider, or a local model.</p>
         <p><strong>What it costs</strong>postloom is free. A month of daily use with a hosted model costs about $1.40; with Ollama, nothing.</p>
+        <p><strong>Developers</strong>It's on <a href="https://pypi.org/project/postloom/">PyPI</a>: <code>pip install postloom</code>, then <code>postloom start</code>.</p>
       </div>
     </div>
   </section>
@@ -524,6 +526,7 @@ footer.site a { color: var(--soft); }
     <p>Made by <a href="https://github.com/mdhabibi">Dr. Mahdi Habibi</a>. Fair source under FSL-1.1-ALv2. Not affiliated with or endorsed by LinkedIn.</p>
     <nav aria-label="Links">
       <a href="https://github.com/mdhabibi/postloom">GitHub</a>
+      <a href="https://pypi.org/project/postloom/">PyPI</a>
       <a href="https://github.com/mdhabibi/postloom/blob/main/CHANGELOG.md">What's new</a>
       <a href="https://github.com/mdhabibi/postloom/issues">Report a problem</a>
       <a href="https://github.com/mdhabibi/postloom/blob/main/LICENSE.md">License</a>
