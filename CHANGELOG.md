@@ -7,6 +7,23 @@ data is stored; postloom upgrades your data folder itself when it starts.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-01
+
+Checking the numbers on questions they were never tuned on. A held-out set of 40
+questions, written without seeing the benchmark's own, is now scored next to it on
+every run. Finding the right source holds up (100% of answerable held-out questions);
+"not found" does not hold up as well: about 70% on held-out questions close to the
+library's subjects, against 96% on the tuned set. Both are on the
+[benchmark page](https://github.com/mdhabibi/postloom/blob/main/docs/benchmark.md#tuned-vs-held-out).
+
+### Added
+- A held-out question set for the retrieval benchmark, its writing guide, and an export
+  of the benchmark library for people writing questions.
+
+### Changed
+- The "not found" check ignores sentences that are questions: a comment asking the
+  user's question is not an answer to it.
+
 ## [0.3.0] - 2026-11-29
 
 A better "I don't know", and something to do with it. Questions your library can't
@@ -122,7 +139,8 @@ The first public release.
 - Runs only on your computer and listens only on 127.0.0.1. API keys stay in your data
   folder and are never sent to the browser. No account, no telemetry.
 
-[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/mdhabibi/postloom/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/mdhabibi/postloom/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mdhabibi/postloom/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mdhabibi/postloom/releases/tag/v0.1.0
