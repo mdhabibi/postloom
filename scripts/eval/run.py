@@ -35,7 +35,8 @@ from postloom.application.use_cases.search_content import article_for
 from postloom.bootstrap import Container, build_container
 from postloom.domain.text import plain_letters
 from postloom.settings import STRICTNESS, Settings, Strictness
-from scripts.eval.library import Question, build
+from scripts.eval import heldout
+from scripts.eval.library import Question, build_library, questions
 from tests.fakes import FakeChat, FakeEmbedder
 
 KINDS = {
@@ -259,6 +260,14 @@ def report(results: list[Result], embedder: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _both(results: list[Result]) -> str:
+    answerable = [r for r in results if r.question.gold]
+    absent = [r for r in results if not r.question.gold]
+    found = _pct(sum(r.found for r in answerable), len(answerable))
+    empty = _pct(sum(r.found for r in absent), len(absent))
+    return f"{found} / {empty}"
+
+
 def _pct(part: int, whole: int) -> str:
     return f"{100 * part / whole:.0f}%" if whole else "-"
 
@@ -269,10 +278,13 @@ def main() -> None:
     parser.add_argument("--home", type=Path, default=Path(".eval/home"))
     parser.add_argument("--models", type=Path, default=Path(".eval/models"))
     parser.add_argument("--out", type=Path, default=Path(".eval"))
+    parser.add_argument("--heldout", type=Path, default=heldout.HELDOUT)
     args = parser.parse_args()
     embedder = embedder_for(args.embedder, args.models)
     started = time.monotonic()
-    asked = build(args.home, embedder)
+    items = build_library(args.home, embedder)
+    asked = questions(items)
+    held = heldout.load(items, args.heldout)
     print(f"Built the library in {time.monotonic() - started:.0f} s.")
     deciders: dict[str, Reranker | None] = {"similarity cut-off": None}
     if args.embedder == "local":
@@ -284,9 +296,14 @@ def main() -> None:
     ]
     args.out.mkdir(parents=True, exist_ok=True)
     sections: list[str] = []
+    comparison: list[str] = []
     for label, reranker, strictness in variants:
         results = measure(args.home, embedder, asked, reranker, strictness)
         sections.append(report(results, f"{embedder.name}, {label}"))
+        if held:
+            held_results = measure(args.home, embedder, held, reranker, strictness)
+            sections.append(report(held_results, f"{embedder.name}, {label}, held-out"))
+            comparison.append(f"| {label} | {_both(results)} | {_both(held_results)} |")
         rows = [
             {
                 "kind": r.question.kind,
@@ -310,6 +327,21 @@ def main() -> None:
         assert reranker is not None
         for row in gate_rows(args.home, embedder, asked, reranker):
             print("GATE " + json.dumps(row, ensure_ascii=False))
+    if comparison:
+        sections.insert(
+            0,
+            "\n".join(
+                [
+                    f"# Tuned on vs held out ({len(asked)} and {len(held)} questions)\n",
+                    "Answerable found / unanswerable correctly empty. Settings are the shipped "
+                    "ones; the held-out questions were never used to choose them.\n",
+                    "| Variant | Benchmark | Held out |",
+                    "|---|---:|---:|",
+                    *comparison,
+                    "",
+                ]
+            ),
+        )
     text = "\n".join(sections)
     (args.out / "report.md").write_text(text, encoding="utf-8")
     print(text)
