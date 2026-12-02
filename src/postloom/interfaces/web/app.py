@@ -77,6 +77,7 @@ from postloom.domain.media import media_type
 from postloom.domain.text import canonical_url, web_url
 from postloom.interfaces.desktop import ollama
 from postloom.interfaces.web import schemas
+from postloom.interfaces.web.import_job import ImportJob
 from postloom.settings import MODEL_TASKS, save_settings
 
 log = logging.getLogger("postloom.web")
@@ -565,6 +566,57 @@ def create_app(
         state.container.entities().remove_mention(NodeId(item), NodeId(target))
         return JSONResponse({"removed": target})
 
+    # -- LinkedIn data export -----------------------------------------------------------
+    importing = ImportJob()
+
+    async def import_export(request: Request) -> Response:
+        """The .zip is the request body; it's read into a temporary file, checked, and
+        imported in the background. GET /api/import/linkedin follows the progress."""
+        if _content_length(request) > MAX_UPLOAD_BYTES:
+            return _error(413, UPLOAD_TOO_LARGE)
+        handle, spooled = tempfile.mkstemp(prefix="postloom-export-", suffix=".zip")
+        path = Path(spooled)
+        try:
+            size = 0
+            with os.fdopen(handle, "wb") as out:
+                async for chunk in request.stream():
+                    size += len(chunk)
+                    if size > MAX_UPLOAD_BYTES:
+                        path.unlink(missing_ok=True)
+                        return _error(413, UPLOAD_TOO_LARGE)
+                    out.write(chunk)
+
+            def begin() -> Response:
+                with state.request():
+                    state.sync_if_changed()
+                    preview = state.container.import_linkedin_export().preview(path)
+                importing.start(
+                    path,
+                    state.request,
+                    lambda: state.container.import_linkedin_export(),
+                )
+                return JSONResponse(
+                    {
+                        "posts": preview.posts,
+                        "articles": preview.articles,
+                        "reposts_without_text": preview.reposts_without_text,
+                        "articles_need_a_model": preview.articles_need_a_model,
+                        **importing.status(),
+                    },
+                    status_code=202,
+                )
+
+            response = await _guarded(request, begin)
+            if response.status_code != 202:
+                path.unlink(missing_ok=True)
+            return response
+        except BaseException:
+            path.unlink(missing_ok=True)
+            raise
+
+    def import_status(request: Request) -> Response:
+        return JSONResponse(importing.status())
+
     # -- images and videos -------------------------------------------------------------
     async def media_upload(request: Request) -> Response:
         """The file is the request body, so a large video never sits in memory: it goes to
@@ -880,6 +932,8 @@ def create_app(
         Route("/api/mention", api(mention_remove), methods=["DELETE"]),
         Route("/api/entities", api(entities_list)),
         Route("/api/media/upload", media_upload, methods=["POST"]),
+        Route("/api/import/linkedin", import_export, methods=["POST"]),
+        Route("/api/import/linkedin", api(import_status)),
         Route("/api/media/update", api(media_update, schemas.MediaCaption), methods=["POST"]),
         Route("/api/media/describe", api(media_describe, schemas.MediaRef), methods=["POST"]),
         Route("/api/media/remove", api(media_remove, schemas.MediaRef), methods=["POST"]),

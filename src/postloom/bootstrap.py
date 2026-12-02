@@ -15,6 +15,7 @@ from types import TracebackType
 from postloom import how_to_run
 from postloom.adapters.clock import SystemClock
 from postloom.adapters.export import graph_formats
+from postloom.adapters.linkedin.export_reader import LinkedInExportReader
 from postloom.adapters.llm.base import LlmBackend
 from postloom.adapters.llm.chat import LlmChat
 from postloom.adapters.llm.content import (
@@ -91,6 +92,7 @@ from postloom.application.use_cases import (
     UpdatePerson,
 )
 from postloom.application.use_cases.export_graph import ExportGraph
+from postloom.application.use_cases.import_export import ImportLinkedInExport
 from postloom.application.use_cases.media import ManageMedia
 from postloom.application.use_cases.mentions import ConfirmMentions, FindMentions, ManageEntities
 from postloom.application.use_cases.posts import DeletePost, IngestPost, UpdatePost
@@ -217,6 +219,14 @@ class Container:
             self.vault,
             self.clock,
             english_only_search=self.english_only_search,
+        )
+
+    def import_linkedin_export(self) -> ImportLinkedInExport:
+        return ImportLinkedInExport(
+            LinkedInExportReader(),
+            self.ingest_post(),
+            self.ingest_article() if self.extractor is not None else None,
+            self.index_article(),
         )
 
     def find_mentions(self) -> FindMentions:

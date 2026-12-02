@@ -23,6 +23,7 @@ from postloom.application.use_cases import (
     SearchResults,
     SyncReport,
 )
+from postloom.application.use_cases.import_export import ImportProgress
 from postloom.bootstrap import Container, Settings, build_container
 from postloom.interfaces.cli import doctor
 from postloom.interfaces.desktop.shortcuts import (
@@ -72,6 +73,8 @@ def main(argv: Sequence[str] | None = None, *, make_container: ContainerFactory 
             return _ingest(args, settings, opened)
         if args.command == "post":
             return _post(args, settings, opened)
+        if args.command == "import":
+            return _import(args, settings, opened)
         if args.command == "reindex":
             return _reindex(settings, opened)
         if args.command == "usage":
@@ -146,6 +149,19 @@ def _parser() -> argparse.ArgumentParser:
     post.add_argument("file", type=Path, help="Text file with the pasted post.")
     post.add_argument("--url", help="The post's LinkedIn URL.")
     post.add_argument("--date", type=date.fromisoformat, help="Publish date, YYYY-MM-DD.")
+
+    imported = commands.add_parser(
+        "import",
+        parents=[common],
+        help="Import your posts and articles from a LinkedIn data export.",
+        description=(
+            "Import the .zip LinkedIn sends from Settings & Privacy > Data privacy > Get a "
+            "copy of your data (or the folder it unpacks to). Posts and articles already in "
+            "your library are recognised, so importing again changes nothing. Comments "
+            "other people wrote aren't in the export: paste those as before."
+        ),
+    )
+    imported.add_argument("export", type=Path, help="The export's .zip file or folder.")
 
     search = commands.add_parser(
         "search", parents=[common], help="Search your articles by keywords and meaning."
@@ -363,6 +379,42 @@ def _index_summary(result: IndexResult) -> str:
     if not result.semantic:
         return f"{result.chunks} sections indexed for keyword search (embeddings are off)."
     return f"{result.chunks} sections indexed ({result.embedded} embedded, {result.reused} reused)."
+
+
+def _import(args: argparse.Namespace, settings: Settings, make_container: ContainerFactory) -> int:
+    path = Path(args.export).expanduser()
+    with make_container(settings) as container:
+        importer = container.import_linkedin_export()
+        preview = importer.preview(path)
+        print(
+            f"Found {_count(preview.posts, 'post')} and {_count(preview.articles, 'article')}"
+            + (
+                f" ({preview.reposts_without_text} reposts without text are left out)."
+                if preview.reposts_without_text
+                else "."
+            )
+        )
+        if preview.articles_need_a_model:
+            print("Articles need a model to read them: connect one in Settings, then import")
+            print("again. Posts are imported now.")
+
+        def progress(step: ImportProgress) -> None:
+            if step.current:
+                print(f"  [{step.done + 1}/{step.total}] {step.current}")
+
+        report = importer.execute(path, progress)
+    print(
+        f"\nImported: {report.articles_added} new articles, {report.posts_added} new posts; "
+        f"{report.articles_updated + report.posts_updated} already in your library."
+    )
+    for title, why in report.skipped:
+        print(f"  Skipped:  {title}: {why}")
+    for note in report.notes:
+        print(f"  Note:     {note}")
+    if report.not_indexed:
+        print(f"  Warning:  {report.not_indexed} not indexed for search yet.")
+        print(f"            Run `{how_to_run('reindex')}` to retry.")
+    return 0
 
 
 def _reindex(settings: Settings, make_container: ContainerFactory) -> int:
