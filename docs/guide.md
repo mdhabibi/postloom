@@ -289,7 +289,7 @@ handy for servers and scripts.
 | Search embeddings | `POSTLOOM_EMBEDDINGS` (`local`, `provider` or `off`) | `local` |
 | Language of your writing (local search model) | `POSTLOOM_LOCAL_EMBEDDING_MODEL` | English (`BAAI/bge-small-en-v1.5`); choose **Many languages** in Settings for `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` |
 | Minimum similarity for a meaning-based match | `POSTLOOM_MIN_SIMILARITY` | calibrated per embedding model |
-| A local model decides "not found" (English search) | `POSTLOOM_RERANKING` (`0` to turn off) | on |
+| A local model decides "not found" (a small English one, or a ~570 MB multilingual one with Many languages) | `POSTLOOM_RERANKING` (`0` to turn off) | on |
 | When to say "not found": `relaxed`, `balanced`, `strict` | `POSTLOOM_STRICTNESS` | `balanced` |
 | Keep questions the library couldn't answer | `POSTLOOM_REMEMBER_UNANSWERED` (`0` to turn off) | on |
 | Similarity needed to suggest a related article | `POSTLOOM_RELATED_SIMILARITY` | calibrated per embedding model |

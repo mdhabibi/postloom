@@ -2274,7 +2274,7 @@ function embeddingsSection(s) {
 function languageChoice(e) {
   const options = [
     ["english", "English", "The default. Best for English, about 70 MB."],
-    ["multilingual", "Many languages", "50+ languages, including Persian, Arabic, German, Spanish, Chinese and Hindi. About 220 MB."],
+    ["multilingual", "Many languages", "50+ languages, including Persian, Arabic, German, Spanish, Chinese and Hindi. About 220 MB, plus about 570 MB on the first question for deciding \u201cnot found\u201d in any language."],
   ];
   const current = e.local_model === e.local_models.multilingual ? "multilingual" : "english";
   return h("fieldset", { class: "choice-list language-choice" },

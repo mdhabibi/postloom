@@ -56,6 +56,12 @@ CREDITS: tuple[Credit, ...] = (
         "https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
     ),
     Credit(
+        "bge-reranker-v2-m3",
+        "decides whether your library holds an answer, in any language",
+        "Apache-2.0",
+        "https://huggingface.co/BAAI/bge-reranker-v2-m3",
+    ),
+    Credit(
         "ms-marco-MiniLM-L-6-v2",
         "decides whether your library holds an answer",
         "Apache-2.0",
