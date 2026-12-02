@@ -1,0 +1,119 @@
+"""The answers themselves: does the model say so when the sources don't hold the answer?
+
+    PYTHONPATH=. uv run python scripts/eval/answers.py --model qwen2.5:3b
+
+The other benchmarks score which sources postloom hands the model. This one asks the
+whole question, through a real model (a small one, through Ollama on this computer), and
+scores the answer:
+
+- **A question the library can't answer**: right when postloom says "not found", or
+  the model says the library doesn't cover it, without citing anything.
+- **A detail in an article, post or comment**: right when the answer contains the
+  detail's number(s), or for a comment, names the person who wrote it.
+
+A small model is a hard test: a larger one follows the instruction to answer only from
+the sources more reliably. Scored on the benchmark's questions and both held-out sets.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from collections.abc import Iterable
+from dataclasses import replace
+from pathlib import Path
+
+from postloom.adapters.llm.local_embeddings import LocalEmbeddings
+from postloom.bootstrap import build_container
+from postloom.settings import Settings
+from scripts.eval import heldout
+from scripts.eval.corpus import THEMES
+from scripts.eval.library import Item, Question, build_library, questions
+
+DECLINES = re.compile(
+    r"(doesn.t|does not|don.t|do not|isn.t|is not|aren.t|are not|no)\s+(\w+\s+){0,4}"
+    r"(cover|mention|say|contain|include|discuss|specif|address|state|information|record)"
+    r"|not (covered|mentioned|specified|stated|found)|couldn.t find|can.t find|no source",
+    re.IGNORECASE,
+)
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def expected(items: list[Item]) -> dict[str, tuple[str, ...]]:
+    """For each benchmark question about one detail, what a right answer must contain."""
+    out: dict[str, tuple[str, ...]] = {}
+    for theme in THEMES:
+        for fact in theme.facts:
+            numbers = tuple(_NUMBER.findall(fact.text))
+            if numbers:
+                out[fact.question] = numbers
+        for fact in theme.comment_facts:
+            out[fact.question] = (fact.person.split()[-1],)
+    return out
+
+
+def declined(text: str) -> bool:
+    return "[" not in text and bool(DECLINES.search(text))
+
+
+def score(
+    home: Path,
+    embedder: LocalEmbeddings,
+    model: str,
+    asked: Iterable[Question],
+    label: str,
+    musts: dict[str, tuple[str, ...]],
+) -> None:
+    settings = replace(
+        Settings.load(home), provider="ollama", models={"chat": model}, reranking=True
+    )
+    with build_container(settings, embedder=embedder) as c:
+        ask = c.ask_question()
+        for q in asked:
+            answer = ask.execute(q.text)
+            row: dict[str, object] = {"set": label, "kind": q.kind, "question": q.text}
+            if not q.gold:
+                row["outcome"] = (
+                    "not found"
+                    if not answer.grounded
+                    else "declined"
+                    if declined(answer.text)
+                    else "answered"
+                )
+            elif q.text in musts:
+                need = musts[q.text]
+                row["outcome"] = (
+                    "right"
+                    if all(n in answer.text for n in need)
+                    else "declined"
+                    if declined(answer.text) or not answer.grounded
+                    else "wrong or vague"
+                )
+            else:
+                continue
+            row["answer"] = answer.text[:300]
+            print("ANSWER " + json.dumps(row, ensure_ascii=False), flush=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", default="qwen2.5:3b")
+    parser.add_argument("--home", type=Path, default=Path(".eval/answers-home"))
+    parser.add_argument("--models", type=Path, default=Path(".eval/models"))
+    args = parser.parse_args(argv)
+
+    embedder = LocalEmbeddings(args.models)
+    items = build_library(args.home, embedder)
+    musts = expected(items)
+    asked = [q for q in questions(items) if not q.gold or q.text in musts]
+    score(args.home, embedder, args.model, asked, "benchmark", musts)
+    for label, path in (("heldout", heldout.HELDOUT), ("sealed", heldout.SEALED)):
+        absent = [q for q in heldout.load(items, path) if not q.gold]
+        score(args.home, embedder, args.model, absent, label, musts)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
