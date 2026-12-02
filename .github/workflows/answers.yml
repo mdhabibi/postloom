@@ -1,0 +1,41 @@
+name: Answer benchmark
+
+# The answers themselves, through a real model (scripts/eval/answers.py): does it say so
+# when the sources don't hold the answer, and does it get the detail right when they do?
+# A small open model through Ollama on the runner. Run by hand, and when the script changes.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Ollama model"
+        default: "qwen2.5:3b"
+  push:
+    paths:
+      - scripts/eval/answers.py
+      - .github/workflows/answers.yml
+
+permissions:
+  contents: read
+
+jobs:
+  answers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      MODEL: ${{ inputs.model || 'qwen2.5:3b' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: uv sync --group dev
+      - name: Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > ollama.log 2>&1 &)
+          sleep 5
+          ollama pull "$MODEL"
+      - name: Ask
+        env:
+          PYTHONPATH: .
+        run: uv run python scripts/eval/answers.py --model "$MODEL"
