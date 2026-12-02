@@ -21,11 +21,24 @@ from typing import Any
 from postloom.application.errors import ProviderUnavailableError
 
 DEFAULT_RERANKER = "Xenova/ms-marco-MiniLM-L-6-v2"
+MULTILINGUAL_RERANKER = "BAAI/bge-reranker-v2-m3-int8"
+"""For postloom's multilingual search: reads about a hundred languages (Apache-2.0,
+~570 MB, slower: about 2 s per question on a laptop CPU)."""
 RELEVANT_SCORE = -5.5
 """The lowest score at which the best passage counts as an answer, for the default model
 at the default strictness. Chosen on the retrieval benchmark (scripts/eval): every
 "balanced" bar from -6.0 to -4.7 says "not found" to 23 of its 24 unanswerable
 questions, and -5.5 sits in the middle, away from both edges."""
+
+
+MULTILINGUAL_RELEVANT_SCORE = -5.0
+"""Chosen on the English versions of the languages benchmark (scripts/eval/languages.py):
+with it, German and Persian questions without an answer get "not found" 10 times in 10,
+against never with the similarity cut-off."""
+RELEVANT_SCORES = {
+    DEFAULT_RERANKER: RELEVANT_SCORE,
+    MULTILINGUAL_RERANKER: MULTILINGUAL_RELEVANT_SCORE,
+}
 
 
 class LocalReranker:
@@ -41,7 +54,7 @@ class LocalReranker:
 
     @property
     def relevant_score(self) -> float:
-        return RELEVANT_SCORE if self._model_name == DEFAULT_RERANKER else float("-inf")
+        return RELEVANT_SCORES.get(self._model_name, float("-inf"))
 
     def scores(self, query: str, passages: Sequence[str]) -> list[float]:
         if not passages:
@@ -67,7 +80,7 @@ class LocalReranker:
                 except Exception as error:  # download or model errors, from many libraries
                     raise ProviderUnavailableError(
                         f"Couldn't load the reranking model {self._model_name}. The first "
-                        "question downloads it (~80 MB), which needs an internet "
+                        "question downloads it (80-570 MB), which needs an internet "
                         f"connection. ({error})"
                     ) from error
             return self._model
