@@ -7,11 +7,36 @@ data is stored; postloom upgrades your data folder itself when it starts.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
+Years of writing in one go, and the benchmark taken further: ten times the size, other
+languages, questions about people, and a second held-out set scored once. Some numbers
+hold and some don't; all of them are on the
+[benchmark page](https://github.com/mdhabibi/postloom/blob/main/docs/benchmark.md).
+
 ### Added
 - **Import from LinkedIn**: every post and article you've published, from the copy of
   your data LinkedIn gives you (Add → From a LinkedIn export, or `postloom import`).
   What's already in your library is recognised, so importing a newer export only adds
   what's new; an article comes in with the post that shared it.
+- **Questions about organisations** follow people's headlines: "What did people from
+  Helios Health say about fine-tuning?" finds what everyone working there said.
+- Benchmarks at ten times the size, in German and Persian, and for questions about
+  people and organisations; a second, sealed held-out set.
+
+### Changed
+- **"Not found" in other languages**: with multilingual search, a multilingual reranker
+  (bge-reranker-v2-m3, ~570 MB, downloaded on first use) now decides it. Before, postloom
+  never said "not found" there; now 9 to 10 times in 10 on the languages benchmark.
+- **Questions about a person** rank their conversations by the rest of the question and
+  give up to 12: the share of the right posts found rose from 0.77 to 0.87.
+- Passages are chosen in the reranker's order: answerable questions found 76% → 78% on
+  the benchmark, and 3 points more at ten times its size.
+
+### Known limits
+- At ten times the size, fewer answers are found (61% against 75%) while speed holds.
+- "Not found" holds for questions off your subjects, not for a specific detail on them
+  that you never wrote down: 30% on the sealed held-out set, against 96% on the tuned one.
 
 ## [0.3.1] - 2026-12-01
 
@@ -145,7 +170,8 @@ The first public release.
 - Runs only on your computer and listens only on 127.0.0.1. API keys stay in your data
   folder and are never sent to the browser. No account, no telemetry.
 
-[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/mdhabibi/postloom/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/mdhabibi/postloom/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/mdhabibi/postloom/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mdhabibi/postloom/compare/v0.1.0...v0.2.0
