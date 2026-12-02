@@ -187,8 +187,9 @@ use case -> port (ContentExtractor, ThreadParser, ChatModel, EmbeddingProvider)
 
 ### Embeddings
 
-Search embeddings run locally by default (fastembed on ONNX Runtime, `bge-small-en-v1.5`,
-~70 MB downloaded once), so search, related links and the graph are free, private, work
+Search embeddings run locally by default (fastembed on ONNX Runtime,
+`snowflake-arctic-embed-m`, ~430 MB downloaded once; queries get the model's retrieval
+prefix), so search, related links and the graph are free, private, work
 offline and don't depend on the chat provider (Anthropic has no embedding API). Users can
 switch to their provider's embeddings or turn them off. Each model's vectors live in their
 own named vector space and are never compared with another's; when the configured space
@@ -378,12 +379,14 @@ each kind of question gets the sources that can answer it:
 
 Guard rails. If nothing qualifies, the answer is "not found" without calling the model:
 no cost, and no confident answer built on unrelated text. Whether anything qualifies is
-decided by a `Reranker` port: with the English local search model, `LocalReranker` (a
-cross-encoder, `ms-marco-MiniLM-L-6-v2` through fastembed) reads the question with the 30
-best candidates, and the best score must reach a threshold chosen on the retrieval
-benchmark. Without it (other languages, provider embeddings, or `reranking` off, or the
-model can't be downloaded), at least one candidate must reach the calibrated similarity
-cutoff or the keyword rule. Citations like
+decided by a `Reranker` port: with local search, `LocalReranker` (a cross-encoder through
+fastembed; `bge-reranker-v2-m3`, 8-bit, by default) reads the question with the best
+candidates (its `reads`: 20), and the best score must reach its `bar(strictness)`, chosen
+on the retrieval benchmark. The candidates it reads are then ordered by its scores. A
+lighter English-only reranker (`ms-marco-MiniLM-L-6-v2`, reading 40, its own bars) is a
+setting. Without a reranker (provider embeddings, `reranking` off, or the model can't be
+downloaded), at least one candidate must reach the calibrated similarity cutoff or the
+keyword rule. Citations like
 `[2]` are parsed back; numbers that match no source are removed from the text, the UI shows
 only the sources that were used, and an answer that cites nothing is flagged as unverified.
 The prompt forbids outside knowledge and tells the model to keep voices apart: what a
