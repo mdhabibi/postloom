@@ -14,7 +14,8 @@ config.json layout (all keys optional)::
       "models": {"anthropic": {"reply": "claude-sonnet-5-5"}},
       "embeddings": "local",                # or "provider", or "off" (keywords only)
       "local_embedding_model": "BAAI/bge-small-en-v1.5",
-      "reranking": true,                    # a local model decides "not found" (English)
+      "reranking": true,                    # a local model decides "not found"
+      "light_reranker": false,              # the faster, less accurate one (English)
       "remember_unanswered": true,          # keep questions the library couldn't answer
       "strictness": "balanced",             # or "relaxed", "strict": when to say "not found"
       "min_similarity": 0.7, "related_similarity": 0.8,
@@ -55,6 +56,7 @@ EMBEDDINGS_ENV = "POSTLOOM_EMBEDDINGS"
 LOCAL_EMBEDDING_MODEL_ENV = "POSTLOOM_LOCAL_EMBEDDING_MODEL"
 MIN_SIMILARITY_ENV = "POSTLOOM_MIN_SIMILARITY"
 RERANKING_ENV = "POSTLOOM_RERANKING"
+LIGHT_RERANKER_ENV = "POSTLOOM_LIGHT_RERANKER"
 REMEMBER_UNANSWERED_ENV = "POSTLOOM_REMEMBER_UNANSWERED"
 STRICTNESS_ENV = "POSTLOOM_STRICTNESS"
 RELATED_SIMILARITY_ENV = "POSTLOOM_RELATED_SIMILARITY"
@@ -113,6 +115,9 @@ class Settings:
     min_similarity: float | None = None
     related_similarity: float | None = None
     reranking: bool = True
+    light_reranker: bool = False
+    """With English search, use the small, faster reranker instead of the accurate one
+    (~80 MB instead of ~570 MB, about half a second per question instead of 1-3 s)."""
     """With the local English search model, a local cross-encoder decides whether the
     library holds an answer (AskQuestion). Off: the similarity cutoff decides."""
     strictness: Strictness = "balanced"
@@ -269,6 +274,9 @@ class Settings:
             or DEFAULT_LOCAL_MODEL,
             min_similarity=_float(_env(MIN_SIMILARITY_ENV) or saved.get("min_similarity")),
             reranking=_switch(_env(RERANKING_ENV), saved.get("reranking"), default=True),
+            light_reranker=_switch(
+                _env(LIGHT_RERANKER_ENV), saved.get("light_reranker"), default=False
+            ),
             strictness=strictness if strictness in STRICTNESS else "balanced",
             remember_unanswered=_switch(
                 _env(REMEMBER_UNANSWERED_ENV), saved.get("remember_unanswered"), default=True
@@ -374,6 +382,7 @@ def save_settings(
     owner_name: str | None = UNSET,
     ollama_context: int | None = UNSET,
     strictness: str | None = UNSET,
+    light_reranker: bool | None = UNSET,
 ) -> None:
     """Change only the given settings in config.json. Keys, URLs and models are stored per
     provider, so switching providers and back keeps each one's setup."""
@@ -437,6 +446,8 @@ def save_settings(
         if ollama_context is not None and ollama_context < 8192:
             raise ValueError("The Ollama context limit must be at least 8192 tokens.")
         saved["ollama_context"] = ollama_context
+    if light_reranker is not UNSET:
+        saved["light_reranker"] = light_reranker
     if strictness is not UNSET:
         if strictness is not None and strictness not in STRICTNESS:
             raise ValueError(f"Unknown strictness {strictness!r}.")

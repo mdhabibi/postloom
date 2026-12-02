@@ -112,9 +112,8 @@ NOT_FOUND = (
     "I couldn't find anything about this in your articles, posts or comments. Try "
     "different words, or open a specific article and ask about it there."
 )
-STRICTNESS_SHIFT = {"relaxed": -2.5, "balanced": 0.0, "strict": 1.0}
-"""How far each strictness moves the reranker's "is there an answer" bar, from the
-model's own (LocalReranker.RELEVANT_SCORE). Measured on the benchmark: docs/benchmark.md."""
+STRICTNESS = ("relaxed", "balanced", "strict")
+"""How readily "not found" is said; each reranker has its own bar per level (Reranker.bar)."""
 CUTOFF_SHIFT = {"relaxed": -0.02, "balanced": 0.0, "strict": 0.02}
 """The same for the similarity cut-off, when no reranker decides."""
 
@@ -271,7 +270,7 @@ class AskQuestion:
         self._reranker = reranker
         self._clock = clock
         self._unanswered = unanswered
-        if strictness not in STRICTNESS_SHIFT:
+        if strictness not in STRICTNESS:
             raise ValueError(f"Unknown strictness {strictness!r}.")
         self._strictness = strictness
 
@@ -639,8 +638,7 @@ class AskQuestion:
             if scores:
                 for candidate, score in zip(top, scores, strict=False):
                     candidate.reranked = score
-                bar = self._reranker.relevant_score + STRICTNESS_SHIFT[self._strictness]
-                return max(scores) >= bar
+                return max(scores) >= self._reranker.bar(self._strictness)
         cutoff = self._min_similarity + CUTOFF_SHIFT[self._strictness]
         coverage = KEYWORD_COVERAGE if self._strictness != "strict" else STRICT_COVERAGE
         return any(c.similarity >= cutoff or c.coverage >= coverage for c in pool)

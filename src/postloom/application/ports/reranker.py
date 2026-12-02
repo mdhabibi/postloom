@@ -10,9 +10,9 @@ class Reranker(Protocol):
     @property
     def name(self) -> str: ...
 
-    @property
-    def relevant_score(self) -> float:
-        """The lowest score at which a passage counts as answering the question."""
+    def bar(self, strictness: str) -> float:
+        """The lowest score at which the best passage counts as answering the question, at
+        a strictness ("relaxed", "balanced" or "strict")."""
         ...
 
     def scores(self, query: str, passages: Sequence[str]) -> list[float]:

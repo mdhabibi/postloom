@@ -1042,3 +1042,4 @@ input[type="file"]::file-selector-button:hover { border-color: var(--accent); }
 .import progress { width: 100%; margin: 0.75rem 0 0.25rem; }
 .import-details { margin-top: 0.75rem; }
 .import-details ul { margin: 0.5rem 0 0; padding-left: 1.25rem; display: grid; gap: 0.25rem; }
+.settings-section .check { display: flex; align-items: flex-start; gap: 0.5rem; margin-top: 0.75rem; color: var(--text-soft); font-size: var(--ui-sm); }

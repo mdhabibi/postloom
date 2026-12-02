@@ -184,3 +184,9 @@ def test_strictness_from_the_environment_is_locked(
     assert settings.strictness == "relaxed" and "strictness" in settings.locked
     with pytest.raises(ValueError, match="environment variable"):
         save_settings(tmp_path, strictness="strict")
+
+
+def test_the_light_reranker_is_a_saved_choice(tmp_path: Path) -> None:
+    assert Settings.load(tmp_path).light_reranker is False
+    save_settings(tmp_path, light_reranker=True)
+    assert Settings.load(tmp_path).light_reranker is True

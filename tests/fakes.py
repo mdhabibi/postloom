@@ -146,9 +146,8 @@ class FakeReranker:
     def name(self) -> str:
         return "fake-reranker"
 
-    @property
-    def relevant_score(self) -> float:
-        return 0.0
+    def bar(self, strictness: str) -> float:
+        return {"relaxed": -2.5, "balanced": 0.0, "strict": 1.0}[strictness]
 
     def scores(self, query: str, passages: Sequence[str]) -> list[float]:
         if self.broken:

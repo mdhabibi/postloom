@@ -52,4 +52,4 @@ def test_local_reranker_tells_an_answer_from_other_passages() -> None:
         ],
     )
     assert answer > max(other, pasta)
-    assert answer >= reranker.relevant_score
+    assert answer >= reranker.bar("balanced")
