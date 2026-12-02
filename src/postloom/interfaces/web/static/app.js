@@ -635,14 +635,27 @@ function weaveAll() {
 function keyNotice() {
   const s = state.status;
   if (!s) return null;
+  if (s.embeddings.needs_reindex) {
+    // Checked first: search needs it with or without a model provider.
+    const now = h("button", { class: "button", type: "button", onclick: async () => {
+      now.disabled = true;
+      now.textContent = "Rebuilding...";
+      try {
+        const done = await api("/api/reindex", { method: "POST", body: {} });
+        toast(`Rebuilt ${done.articles} ${done.articles === 1 ? "article" : "articles"}`);
+        await refresh();
+      } catch (error) {
+        now.disabled = false;
+        now.textContent = "Rebuild now";
+        toast(error.message);
+      }
+    } }, "Rebuild now");
+    return notice("", "postloom's search model changed. Rebuild the search index (about a minute for a few hundred posts) so search by meaning works again.", now);
+  }
   if (!s.provider || !s.provider.configured) {
     return notice("", s.provider
       ? `Finish setting up ${s.provider.label} to add articles, chat and draft replies.`
       : "Connect a model provider to add articles, chat and draft replies. Posts can be added without one. Gemini, Claude, OpenAI, OpenRouter, or free local models with Ollama.",
-      h("a", { href: "#/settings" }, "Open settings"));
-  }
-  if (s.embeddings.needs_reindex) {
-    return notice("", "Your search model changed. Rebuild the search index so search by meaning works again.",
       h("a", { href: "#/settings" }, "Open settings"));
   }
   return null;
