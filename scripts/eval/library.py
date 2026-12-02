@@ -276,8 +276,16 @@ def build_library(home: Path, embedder: EmbeddingProvider, seed: int = 7) -> lis
         shutil.rmtree(home)
     home.mkdir(parents=True)
     save_settings(home, owner_name=OWNER)
-    clock = FixedClock()
+    with build_container(Settings.load(home), embedder=embedder, chat=FakeChat()) as c:
+        c.seed_topics().execute(DEFAULT_TOPICS)
     items = plan(seed)
+    add_items(home, embedder, items)
+    return items
+
+
+def add_items(home: Path, embedder: EmbeddingProvider, items: list[Item]) -> None:
+    """Add items to the library in ``home`` as a user would, setting their ids."""
+    clock = FixedClock()
 
     def open_home(**fakes: object) -> Container:
         return build_container(
@@ -287,9 +295,6 @@ def build_library(home: Path, embedder: EmbeddingProvider, seed: int = 7) -> lis
             clock=clock,
             **fakes,  # type: ignore[arg-type]
         )
-
-    with open_home() as c:
-        c.seed_topics().execute(DEFAULT_TOPICS)
 
     for item in items:
         thread = ParsedThread(messages=tuple(item.comments))
@@ -314,8 +319,9 @@ def build_library(home: Path, embedder: EmbeddingProvider, seed: int = 7) -> lis
                 )
                 item.id = added.article.id
                 c.index_article().execute(added.article.id)
-                drafts = c.preview_comments().execute(NodeId(item.id), pasted, OWNER)
-                c.save_comments().execute(NodeId(item.id), drafts.messages)
+                if item.comments:
+                    drafts = c.preview_comments().execute(NodeId(item.id), pasted, OWNER)
+                    c.save_comments().execute(NodeId(item.id), drafts.messages)
         else:
             with open_home(
                 post_classifier=FakePostClassifier(item.theme.topics),
@@ -327,7 +333,9 @@ def build_library(home: Path, embedder: EmbeddingProvider, seed: int = 7) -> lis
                     .post
                 )
                 item.id = post.id
-                drafts = c.preview_comments().execute(post.id, pasted, OWNER)
-                c.save_comments().execute(post.id, drafts.messages)
+                if item.comments:
+                    drafts = c.preview_comments().execute(post.id, pasted, OWNER)
+                    c.save_comments().execute(post.id, drafts.messages)
+                else:
+                    c.index_article().execute(post.id)
         clock.advance(hours=1)
-    return items

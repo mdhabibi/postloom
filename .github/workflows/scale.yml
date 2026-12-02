@@ -1,0 +1,40 @@
+name: Scale benchmark
+
+# The retrieval benchmark at ten times the size (scripts/eval/scale.py): about 1,100
+# articles and posts. Run by hand, and when the scale script changes.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/eval/scale.py
+      - .github/workflows/scale.yml
+
+permissions:
+  contents: read
+
+jobs:
+  scale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: uv sync --group dev
+      - uses: actions/cache@v4
+        with:
+          path: .eval/models
+          key: eval-models-bge-small-en-v1.5
+      - name: Measure at 1x and 10x
+        env:
+          PYTHONPATH: .
+        run: uv run python scripts/eval/scale.py --embedder local --out .eval
+      - run: cat .eval/scale.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: scale-benchmark
+          path: |
+            .eval/scale.md
+            .eval/scale.json
