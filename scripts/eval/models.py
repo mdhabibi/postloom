@@ -42,7 +42,7 @@ def rows(
         for q in asked:
             recorder.top = None
             start = time.perf_counter()
-            given = sorted({s.article_id for s in ask.sources(q.text) if s.article_id})
+            given = sorted({s.article_id or "overview" for s in ask.sources(q.text)})
             seconds = time.perf_counter() - start
             out.append(
                 {
