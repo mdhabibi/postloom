@@ -61,7 +61,7 @@ def stages(
                 for i in order:
                     if read[i].item not in reranked:
                         reranked.append(read[i].item)
-            given = {s.article_id for s in ask.sources(q.text) if s.article_id is not None}
+            given = {s.article_id or "overview" for s in ask.sources(q.text)}
             rows.append(
                 {
                     "kind": q.kind,

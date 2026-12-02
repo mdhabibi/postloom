@@ -77,6 +77,46 @@ def test_an_unrelated_question_is_not_sent_to_the_model(tmp_path: Path) -> None:
     assert chat.calls == []
 
 
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Who scored in the last World Cup final?",
+        "Which conference did I speak at in Berlin?",
+        "What did I post about my holiday in Japan?",
+    ],
+)
+def test_who_which_or_post_alone_dont_make_a_question_about_the_library(
+    tmp_path: Path, question: str
+) -> None:
+    # The overview answers counting, listing and ranking. Given alone for any other
+    # question, a model answers from it anyway; that question is "not found".
+    library(tmp_path)
+    chat = FakeChat()
+    with open_home(tmp_path, chat=chat, min_similarity=STRICT) as c:
+        answer = c.ask_question().execute(question)
+    assert (answer.text, answer.grounded) == (NOT_FOUND, False)
+    assert chat.calls == []
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Which article got the most comments?",
+        "Who comments the most?",
+        "What's my latest post?",
+        "Which comments have I not replied to yet?",
+        "What topics do I write about?",
+    ],
+)
+def test_questions_about_the_whole_library_still_get_the_overview(
+    tmp_path: Path, question: str
+) -> None:
+    library(tmp_path)
+    with open_home(tmp_path, chat=FakeChat(), min_similarity=STRICT) as c:
+        given = c.ask_question().sources(question)
+    assert "library" in [s.kind for s in given]
+
+
 def test_common_words_alone_are_not_evidence(tmp_path: Path) -> None:
     library(tmp_path)
     chat = FakeChat()

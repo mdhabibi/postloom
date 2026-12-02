@@ -50,6 +50,11 @@ KINDS = {
 }
 
 
+OVERVIEW = "overview"
+"""The library overview, given without an article: it reaches the model too, so a question
+without an answer that gets only the overview is not "not found"."""
+
+
 @dataclass(frozen=True)
 class Result:
     question: Question
@@ -132,8 +137,9 @@ def gate_rows(
             recorder.top = None
             given: list[str] = []
             for source in ask.sources(q.text):
-                if source.article_id is not None and source.article_id not in given:
-                    given.append(source.article_id)
+                key = source.article_id or OVERVIEW
+                if key not in given:
+                    given.append(key)
             score, passage = recorder.top or (None, "")
             rows.append(
                 {
@@ -171,8 +177,9 @@ def measure(
         for q in asked:
             given: list[str] = []
             for source in ask.sources(q.text):
-                if source.article_id is not None and source.article_id not in given:
-                    given.append(source.article_id)
+                key = source.article_id or OVERVIEW
+                if key not in given:
+                    given.append(key)
             # Where the right items sit before any cut-off, to see what ranking could gain.
             vector = embedder.embed_query(plain_letters(q.text))
             by_vector = _ranked(c, c.search_index.vector_search(vector, embedder.name, 50))

@@ -144,7 +144,7 @@ def measure(
         ask.sources(asked[0].text)  # load the models before timing
         for q in asked:
             start = time.perf_counter()
-            given = {s.article_id for s in ask.sources(q.text) if s.article_id is not None}
+            given = {s.article_id or "overview" for s in ask.sources(q.text)}
             times.append(time.perf_counter() - start)
             if q.gold:
                 found += bool(given & q.gold)

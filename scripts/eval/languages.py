@@ -73,7 +73,7 @@ def score(
     with build_container(settings, embedder=embedder, chat=FakeChat(), reranker=reranker) as c:
         ask = c.ask_question()
         for q in asked:
-            given = {s.article_id for s in ask.sources(q.text) if s.article_id is not None}
+            given = {s.article_id or "overview" for s in ask.sources(q.text)}
             if q.gold:
                 found += bool(given & q.gold)
             else:
@@ -96,7 +96,7 @@ def gate_rows(
         for q in asked:
             recorder.top = None
             start = time.perf_counter()
-            given = sorted({s.article_id for s in ask.sources(q.text) if s.article_id})
+            given = sorted({s.article_id or "overview" for s in ask.sources(q.text)})
             seconds = time.perf_counter() - start
             vector = embedder.embed_query(q.text)
             hits = c.search_index.vector_search(vector, embedder.name, 1)
