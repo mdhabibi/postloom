@@ -32,7 +32,11 @@ from postloom.adapters.llm.local_embeddings import (
     LocalEmbeddings,
     local_embeddings_installed,
 )
-from postloom.adapters.llm.local_reranker import LocalReranker
+from postloom.adapters.llm.local_reranker import (
+    DEFAULT_RERANKER,
+    MULTILINGUAL_RERANKER,
+    LocalReranker,
+)
 from postloom.adapters.llm.providers import PRICES, build_backend
 from postloom.adapters.storage.cached import CachedRepository
 from postloom.adapters.storage.database import SqliteDatabase
@@ -455,9 +459,11 @@ def build_container(
         isinstance(embedder, LocalEmbeddings)
         and settings.local_embedding_model in ENGLISH_ONLY_MODELS
     )
-    if reranker is None and english_only and settings.reranking:
-        # The reranker reads English; with other languages the similarity cutoff decides.
-        reranker = LocalReranker(settings.models_dir)
+    if reranker is None and settings.reranking and isinstance(embedder, LocalEmbeddings):
+        # A small English reranker for English search; a larger one that reads many
+        # languages for multilingual search. With provider embeddings, the cutoff decides.
+        model = DEFAULT_RERANKER if english_only else MULTILINGUAL_RERANKER
+        reranker = LocalReranker(settings.models_dir, model)
 
     journal = FileEdgeJournal(settings.vault_dir)
     container = Container(
