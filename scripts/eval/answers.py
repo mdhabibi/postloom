@@ -67,7 +67,10 @@ def score(
     musts: dict[str, tuple[str, ...]],
 ) -> None:
     settings = replace(
-        Settings.load(home), provider="ollama", models={"chat": model}, reranking=True
+        Settings.load(home),
+        provider="ollama",
+        models={task: model for task in ("extraction", "comments", "chat", "reply")},
+        reranking=True,
     )
     with build_container(settings, embedder=embedder) as c:
         ask = c.ask_question()
