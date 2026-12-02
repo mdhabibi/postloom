@@ -651,7 +651,80 @@ function keyNotice() {
 function addKinds(current) {
   const link = (kind, href, label) => h("a", { href, "aria-current": kind === current ? "page" : null }, label);
   return h("nav", { class: "add-kinds", "aria-label": "What to add" },
-    link("article", "#/add", "Article"), link("post", "#/add/post", "Post"));
+    link("article", "#/add", "Article"), link("post", "#/add/post", "Post"),
+    link("import", "#/add/import", "From a LinkedIn export"));
+}
+
+// Years of posts and articles at once, from the .zip LinkedIn sends.
+function importView() {
+  const result = h("div", { id: "import-result" });
+  const input = h("input", { id: "export_file", type: "file", accept: ".zip,application/zip", required: true });
+  const button = h("button", { class: "button button-primary", type: "submit" }, "Import");
+  const form = h("form", { class: "page import", onsubmit: async (event) => {
+    event.preventDefault();
+    const file = input.files[0];
+    if (!file) return;
+    button.disabled = true;
+    result.replaceChildren(h("p", { class: "hint" }, "Reading the export..."));
+    try {
+      const started = await uploadFile("/api/import/linkedin", file,
+        (part) => result.replaceChildren(h("p", { class: "hint" }, `Sending: ${Math.round(part * 100)}%`)));
+      followImport(result, started, () => { button.disabled = false; });
+    } catch (error) {
+      result.replaceChildren(notice("error", error.message));
+      button.disabled = false;
+    }
+  } },
+    addKinds("import"),
+    h("h1", {}, "Import from LinkedIn"),
+    h("p", { class: "lede" }, "Bring in every post and article you've published, from the copy of your data LinkedIn gives you. Nothing is sent anywhere: the file is read on this computer."),
+    h("ol", { class: "steps" },
+      h("li", {}, "On LinkedIn, open ", h("strong", {}, "Settings & Privacy \u2192 Data privacy \u2192 Get a copy of your data"), "."),
+      h("li", {}, "Choose the data you want, tick ", h("strong", {}, "Articles"), " and ", h("strong", {}, "Posts"), " (or Shares), and request the archive. LinkedIn emails you when it's ready, usually within minutes."),
+      h("li", {}, "Download the .zip and choose it here.")),
+    field("export_file", "The export (.zip)", input,
+      "Posts and articles already in your library are recognised, so importing again later only adds what's new. Comments other people wrote aren't in LinkedIn's export: add those on each post as before."),
+    result,
+    h("div", { class: "form-submit" }, button,
+      nextSteps("Each post gets its topics from your model, if one is connected, and is indexed for search. Articles need a model to read them.")));
+  setMain(form);
+  api("/api/import/linkedin").then((s) => { if (s.state === "running") followImport(result, s, () => {}); }).catch(() => {});
+}
+
+function followImport(box, first, finished) {
+  const bar = h("progress", { max: 1, value: 0, "aria-label": "Import progress" });
+  const line = h("p", { class: "hint" });
+  const head = first.posts !== undefined
+    ? h("p", {}, `Found ${first.posts} posts and ${first.articles} articles` + (first.reposts_without_text ? ` (${first.reposts_without_text} reposts without text are left out).` : "."))
+    : null;
+  const warn = first.articles_need_a_model ? notice("", "Articles need a model to read them: posts are imported now; connect a model in Settings and import again for the articles.") : null;
+  box.replaceChildren(...[head, warn, bar, line].filter(Boolean));
+  const tick = async () => {
+    let s;
+    try { s = await api("/api/import/linkedin"); } catch (error) { line.textContent = error.message; finished(); return; }
+    if (s.state === "running") {
+      bar.max = Math.max(1, s.total); bar.value = s.done;
+      line.textContent = s.total ? `${s.done} of ${s.total}: ${s.current}` : "Starting...";
+      setTimeout(tick, 1000);
+      return;
+    }
+    finished();
+    await refresh();
+    if (s.state === "failed") { box.replaceChildren(notice("error", `The import stopped: ${s.error}`)); return; }
+    const r = s.report;
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    const added = [r.articles_added && plural(r.articles_added, "new article", "new articles"), r.posts_added && plural(r.posts_added, "new post", "new posts")].filter(Boolean);
+    const known = r.articles_updated + r.posts_updated;
+    const lines = [(added.length ? `Imported ${added.join(" and ")}.` : "Nothing new to import.") + (known ? ` ${plural(known, "was", "were")} already in your library.` : "")];
+    if (r.articles_need_a_model) lines.push(`${r.articles_need_a_model} articles wait for a model.`);
+    if (r.not_indexed) lines.push(`${r.not_indexed} aren't indexed for search yet: rebuild the index in Settings.`);
+    box.replaceChildren(notice("", ...lines, h("a", { href: "#/library" }, "Open your library")),
+      ...(r.skipped.length ? [h("details", { class: "import-details" }, h("summary", {}, `${r.skipped.length} skipped`),
+        h("ul", {}, r.skipped.map((x) => h("li", {}, h("strong", {}, x.title), ": ", x.why))))] : []),
+      ...(r.notes.length ? [h("details", { class: "import-details" }, h("summary", {}, `${r.notes.length} notes`),
+        h("ul", {}, r.notes.map((n) => h("li", {}, n))))] : []));
+  };
+  tick();
 }
 
 function addPostView() {
@@ -2958,6 +3031,7 @@ async function route() {
     if (path === "#/search") return await searchView(params.get("q") || "", params.get("ask") === "1");
     if (path === "#/add") return addView();
     if (path === "#/add/post") return addPostView();
+    if (path === "#/add/import") return importView();
     if (path === "#/settings") return await settingsView();
     if (path === "#/about") return await aboutView();
     if (path === "#/unanswered") return await unansweredView();

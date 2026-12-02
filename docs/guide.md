@@ -3,6 +3,7 @@
 Everything postloom can do, screen by screen. New here? Start with [Install](../README.md#install)
 and [Getting started](../README.md#getting-started) in the README.
 
+- [Importing from LinkedIn](#importing-from-linkedin)
 - [Comments and replies](#comments-and-replies)
 - [Reply drafts](#reply-drafts)
 - [People](#people)
@@ -16,6 +17,26 @@ and [Getting started](../README.md#getting-started) in the README.
 - [Command line](#command-line)
 - [Settings](#settings)
 - [How it works](#how-it-works)
+
+## Importing from LinkedIn
+
+To bring in everything you've published at once, use the copy of your data LinkedIn gives
+every member: **Add → From a LinkedIn export**.
+
+1. On LinkedIn, open **Settings & Privacy → Data privacy → Get a copy of your data**.
+2. Choose the data you want, tick **Articles** and **Posts** (or Shares), and request it.
+   LinkedIn emails you when it's ready.
+3. Download the .zip and choose it on the import page (or run `postloom import` with it).
+
+Every post and article goes through the same path as one you paste, so topics, notes and
+search work the same, and anything already in your library is recognised: importing a
+newer export later only adds what's new. An article comes in with the post that shared
+it, as its announcement. Reposts without text of their own are left out.
+
+The file is read on your computer; nothing is uploaded. Two limits come from LinkedIn's
+export itself: it has no comments other people left on your posts (paste those on each
+post as before), and articles need a model to read them, so without one connected,
+posts are imported and articles wait until you import again with a model.
 
 ## Comments and replies
 
@@ -239,6 +260,7 @@ put `uv run` in front):
 ```bash
 postloom ingest article.txt post.txt --date 2026-10-12   # add an article
 postloom post post.txt --url https://www.linkedin.com/posts/...  # add a stand-alone post
+postloom import ~/Downloads/Basic_LinkedInDataExport.zip  # everything from a LinkedIn export
 postloom search "how do I know if my cache serves wrong answers" --explain
 postloom reindex                                         # after upgrading
 postloom links --explain                                 # how similar your articles are
