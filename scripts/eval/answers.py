@@ -112,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     musts = expected(items)
     asked = [q for q in questions(items) if not q.gold or q.text in musts]
     score(args.home, embedder, args.model, asked, "benchmark", musts)
-    for label, path in (("heldout", heldout.HELDOUT), ("sealed", heldout.SEALED)):
+    for label, path in (("heldout", heldout.HELDOUT), ("heldout-2", heldout.SECOND)):
         absent = [q for q in heldout.load(items, path) if not q.gold]
         score(args.home, embedder, args.model, absent, label, musts)
     return 0
