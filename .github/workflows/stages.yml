@@ -1,0 +1,37 @@
+name: Retrieval stages
+
+# Where the right source is lost in retrieval, stage by stage, at 1x and 10x the size
+# (scripts/eval/stages.py). Run by hand, and when the script changes.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/eval/stages.py
+      - .github/workflows/stages.yml
+
+permissions:
+  contents: read
+
+jobs:
+  stages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: uv sync --group dev
+      - uses: actions/cache@v4
+        with:
+          path: .eval/models
+          key: eval-models-bge-small-en-v1.5
+      - name: Where the right source is lost
+        env:
+          PYTHONPATH: .
+        run: uv run python scripts/eval/stages.py --embedder local --out .eval
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: retrieval-stages
+          path: .eval/stages.json
