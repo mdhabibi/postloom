@@ -36,6 +36,11 @@ jobs:
           PYTHONPATH: .
         run: uv run python scripts/eval/run.py --embedder local --out .eval/out
       - run: cat .eval/out/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: In other languages
+        env:
+          PYTHONPATH: .
+        run: uv run python scripts/eval/languages.py --out .eval/out
+      - run: cat .eval/out/languages.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
           name: retrieval-benchmark
