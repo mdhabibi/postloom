@@ -1,0 +1,251 @@
+# Held-out round 2: SEALED. Written by a separate writer (an AI model) from the library
+# alone, on 2026-12-02, before any 0.4.0 change was measured. Scored once, at the end,
+# with `run.py --unseal`; never used to choose a setting.
+
+# Held-out questions, writer C
+
+# ---------- fact ----------
+
+[[question]]
+text = "what similarity cutoff did we end up using for semantic cache hits?"
+answers = ["A01"]
+kind = "fact"
+writer = "C"
+
+[[question]]
+text = "what hit rate did the answer cache eventually level off at?"
+answers = ["P21"]
+kind = "fact"
+writer = "C"
+
+[[question]]
+text = "When I trimmed down the agent's toolbox, how many tools did it go from and to, and what did that do to the success rate?"
+answers = ["A03"]
+kind = "fact"
+writer = "C"
+
+[[question]]
+text = "How often did combining BM25 with embeddings put the right document in first place, compared with embeddings on their own?"
+answers = ["A04"]
+kind = "fact"
+writer = "C"
+
+[[question]]
+text = "how long did the LoRA training take and what kind of card was it on?"
+answers = ["A05"]
+kind = "fact"
+writer = "C"
+
+[[question]]
+text = "how many seconds does our model container need for a cold start?"
+answers = ["P27"]
+kind = "fact"
+writer = "C"
+
+[[question]]
+text = "When do cached answers that mention prices or stock get thrown out?"
+answers = ["A21"]
+kind = "fact"
+writer = "C"
+
+[[question]]
+text = "how many alerts did we end up deleting after nobody acted on them?"
+answers = ["P68"]
+kind = "fact"
+writer = "C"
+
+[[question]]
+text = "Which chunking change bumped recall at 5, and by how much?"
+answers = ["A12"]
+kind = "fact"
+writer = "C"
+
+[[question]]
+text = "What did Mira say happened with caching for health questions?"
+answers = ["P51"]
+kind = "comment"
+writer = "C"
+
+[[question]]
+text = "who was it that puts a canary token in their system prompts?"
+answers = ["P36"]
+kind = "comment"
+writer = "C"
+
+[[question]]
+text = "Someone told a story about LoRA jobs on spot instances getting interrupted. Who, and what did they change?"
+answers = ["P15"]
+kind = "comment"
+writer = "C"
+
+[[question]]
+text = "how does Tomas's team at Copperline Labs deal with judge models?"
+answers = ["P32"]
+kind = "comment"
+writer = "C"
+
+[[question]]
+text = "What did I write about prompt injection in February 2026?"
+answers = ["A06", "P16"]
+kind = "when"
+writer = "C"
+
+[[question]]
+text = "what did I put out on semantic caching back in December 2025?"
+answers = ["P01", "A01"]
+kind = "when"
+writer = "C"
+
+[[question]]
+text = "Over July and August 2026, what did I publish about vision models and document scanning?"
+answers = ["P49", "A19", "P59"]
+kind = "when"
+writer = "C"
+
+[[question]]
+text = "Anything from me on monitoring in October 2026?"
+answers = ["P68", "A28"]
+kind = "when"
+writer = "C"
+
+[[question]]
+text = "What have people said in the comments about switching GPUs off overnight?"
+answers = ["P07", "P17", "A07", "P37", "A17", "P57", "P67", "P77"]
+kind = "broad"
+writer = "C"
+
+[[question]]
+text = "what reactions have I gotten to alerting on how long answers are?"
+answers = ["P08", "P18", "A08", "P28", "P38", "P48", "P58", "P68", "P78"]
+kind = "broad"
+writer = "C"
+
+[[question]]
+text = "Across my posts, what have people said about non-English text costing more tokens?"
+answers = ["P10", "A10", "P40", "P50", "A20", "P70", "A30", "P80"]
+kind = "broad"
+writer = "C"
+
+# ---------- absent (close to the library's subjects) ----------
+
+[[question]]
+text = "which serving framework did I say we run the self-hosted model on?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "Did I ever name the reranker model we use?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "What tool do we use to trace agent runs?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "where did I publish our judge rubric?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "Which base model did we start our fine-tune from?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "What are the five languages we test each release on?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "How much does our A100 training cluster cost us per month?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "how did we set up the image model behind our photo search?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "What accuracy did the separate receipts pipeline reach?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "Did I write about how we strip personal data out of prompts before they reach the model?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "which hosted vector database was it that we moved away from?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "What hit rate does our document embedding cache get?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "What temperature do we run the LLM judge at?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "Did I ever explain how we use the provider's prompt caching or KV cache reuse to cut costs?"
+answers = []
+kind = "absent"
+writer = "C"
+
+# ---------- off-topic ----------
+
+[[question]]
+text = "what's a good sourdough starter feeding schedule?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "How should I train for my first marathon in spring?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "Best hiking routes in the Dolomites for a long weekend?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "when is the deadline for filing my income tax return this year?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "How often should I repot a monstera?"
+answers = []
+kind = "absent"
+writer = "C"
+
+[[question]]
+text = "Who scored in the last World Cup final?"
+answers = []
+kind = "absent"
+writer = "C"
