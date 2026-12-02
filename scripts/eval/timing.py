@@ -41,9 +41,8 @@ def main() -> int:
     question = "What similarity cut-off did we pick for treating two questions as the same?"
     for name in EMBEDDERS:
         embedder = LocalEmbeddings(MODELS, name)
-        print(
-            f"TIMING embed-query {name} {median_seconds(lambda e=embedder: e.embed_query(question))} s"
-        )
+        seconds = median_seconds(lambda e=embedder: e.embed_query(question))
+        print(f"TIMING embed-query {name} {seconds} s")
     for name in (LIGHT_RERANKER, ACCURATE_RERANKER):
         reranker = LocalReranker(MODELS, name)
         for n in (30, 40):
