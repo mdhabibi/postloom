@@ -13,7 +13,7 @@ config.json layout (all keys optional)::
       "base_urls": {"ollama": "http://localhost:11434"},
       "models": {"anthropic": {"reply": "claude-sonnet-5-5"}},
       "embeddings": "local",                # or "provider", or "off" (keywords only)
-      "local_embedding_model": "BAAI/bge-small-en-v1.5",
+      "local_embedding_model": "snowflake/snowflake-arctic-embed-m",
       "reranking": true,                    # a local model decides "not found"
       "light_reranker": false,              # the faster, less accurate one (English)
       "remember_unanswered": true,          # keep questions the library couldn't answer
@@ -89,6 +89,9 @@ CUTOFFS: dict[str, Cutoffs] = {
     # Calibrated in CI (scripts/calibrate_embeddings.py): on-topic 0.75-0.83, near miss
     # 0.59-0.61, unrelated 0.46; related article 0.89, same field 0.60.
     "local:BAAI/bge-small-en-v1.5": Cutoffs(search=0.68, related=0.75),
+    # Measured with the accurate reranker deciding "not found" (scripts/eval/models.py);
+    # the search cut-off only sets how far down candidates count as evidence.
+    "local:snowflake/snowflake-arctic-embed-m": Cutoffs(search=0.35, related=0.55),
     # Calibrated in CI: on-topic 0.42-0.56, near miss 0.07-0.26, unrelated under 0.08;
     # related article 0.67, same field 0.18-0.27.
     "local:sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": Cutoffs(

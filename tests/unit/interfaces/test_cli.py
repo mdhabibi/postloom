@@ -205,7 +205,7 @@ def test_similarity_cutoffs_follow_the_embedding_model(
 ) -> None:
     gemini = Settings(home=tmp_path, provider="gemini", api_key="k", embeddings="provider")
     assert (gemini.embedding_space, gemini.cutoffs.search) == ("gemini-embedding-2@768", 0.66)
-    assert Settings(home=tmp_path).embedding_space == "local:BAAI/bge-small-en-v1.5"
+    assert Settings(home=tmp_path).embedding_space == "local:snowflake/snowflake-arctic-embed-m"
     monkeypatch.setenv("POSTLOOM_MIN_SIMILARITY", "0.7")
     assert Settings.load(tmp_path).cutoffs.search == 0.7
 

@@ -44,10 +44,10 @@ CREDITS: tuple[Credit, ...] = (
         "https://github.com/adobe-fonts/source-serif",
     ),
     Credit(
-        "bge-small-en-v1.5",
-        "search by meaning in English, by BAAI",
-        "MIT",
-        "https://huggingface.co/BAAI/bge-small-en-v1.5",
+        "snowflake-arctic-embed-m",
+        "search by meaning in English, by Snowflake",
+        "Apache-2.0",
+        "https://huggingface.co/Snowflake/snowflake-arctic-embed-m",
     ),
     Credit(
         "paraphrase-multilingual-MiniLM-L12-v2",

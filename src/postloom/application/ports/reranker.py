@@ -10,6 +10,11 @@ class Reranker(Protocol):
     @property
     def name(self) -> str: ...
 
+    @property
+    def reads(self) -> int:
+        """How many of the best candidates it reads per question."""
+        ...
+
     def bar(self, strictness: str) -> float:
         """The lowest score at which the best passage counts as answering the question, at
         a strictness ("relaxed", "balanced" or "strict")."""

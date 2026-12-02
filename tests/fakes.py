@@ -146,6 +146,10 @@ class FakeReranker:
     def name(self) -> str:
         return "fake-reranker"
 
+    @property
+    def reads(self) -> int:
+        return 30
+
     def bar(self, strictness: str) -> float:
         return {"relaxed": -2.5, "balanced": 0.0, "strict": 1.0}[strictness]
 

@@ -87,6 +87,8 @@ POOL = 40
 PERIOD_POOL = 400
 """For a question about a period, enough candidates that its items are all among them."""
 RERANKED = 30
+READ_OVERRIDE: int | None = None
+"""Set by benchmarks to try another number of passages for the reranker to read."""
 """Candidates the cross-encoder reads to decide whether anything answers the question."""
 RRF_K = 60
 ORDER_BY_RERANKER = True
@@ -630,7 +632,7 @@ class AskQuestion:
         """Whether anything in the pool answers the question. A cross-encoder reads the
         best candidates with the question; without one, the strict cutoff decides."""
         if self._reranker is not None:
-            top = pool[:RERANKED]
+            top = pool[: READ_OVERRIDE or self._reranker.reads]
             try:
                 scores = self._reranker.scores(question, [statements(c.text) for c in top])
             except ProviderError:

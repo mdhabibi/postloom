@@ -100,6 +100,10 @@ class GateRecorder:
     def name(self) -> str:
         return self._inner.name
 
+    @property
+    def reads(self) -> int:
+        return self._inner.reads
+
     def bar(self, strictness: str) -> float:
         return float("-inf")
 
@@ -147,9 +151,9 @@ def gate_rows(
 def embedder_for(name: str, models: Path) -> EmbeddingProvider:
     if name == "fake":
         return FakeEmbedder()
-    from postloom.adapters.llm.local_embeddings import LocalEmbeddings
+    from postloom.adapters.llm.local_embeddings import DEFAULT_LOCAL_MODEL, LocalEmbeddings
 
-    model = "BAAI/bge-small-en-v1.5" if name == "local" else name
+    model = DEFAULT_LOCAL_MODEL if name == "local" else name
     return LocalEmbeddings(models, model)
 
 

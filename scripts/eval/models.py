@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--models", type=Path, default=Path(".eval/models"))
     args = parser.parse_args(argv)
 
-    ask_module.RERANKED = args.read
+    ask_module.READ_OVERRIDE = args.read
     embedder = LocalEmbeddings(args.models, args.embedder)
     reranker = LocalReranker(args.models, args.reranker)
     start = time.perf_counter()

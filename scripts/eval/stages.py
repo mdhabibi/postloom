@@ -51,7 +51,7 @@ def stages(
                     deep_items.append(item)
             pool = ask._candidates([q.text], None)  # pyright: ignore[reportPrivateUsage]
             pool_items = [cand.item for cand in pool]
-            read = pool[: ask_module.RERANKED]
+            read = pool[: reranker.reads if reranker else ask_module.RERANKED]
             reranked: list[str] = []
             if reranker is not None and read:
                 scores = reranker.scores(

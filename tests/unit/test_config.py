@@ -90,7 +90,7 @@ def test_anthropic_always_embeds_locally(tmp_path: Path) -> None:
     save_settings(tmp_path, provider="anthropic", api_key="k", embeddings="provider")
     settings = Settings.load(tmp_path)
     assert not settings.uses_provider_embeddings
-    assert settings.embedding_space == "local:BAAI/bge-small-en-v1.5"
+    assert settings.embedding_space == "local:snowflake/snowflake-arctic-embed-m"
 
 
 def test_explicit_cutoffs_win_over_calibrated_ones(tmp_path: Path) -> None:
