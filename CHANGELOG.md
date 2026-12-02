@@ -7,6 +7,12 @@ data is stored; postloom upgrades your data folder itself when it starts.
 
 ## [Unreleased]
 
+### Added
+- **Import from LinkedIn**: every post and article you've published, from the copy of
+  your data LinkedIn gives you (Add → From a LinkedIn export, or `postloom import`).
+  What's already in your library is recognised, so importing a newer export only adds
+  what's new; an article comes in with the post that shared it.
+
 ## [0.3.1] - 2026-12-01
 
 Checking the numbers on questions they were never tuned on. A held-out set of 40

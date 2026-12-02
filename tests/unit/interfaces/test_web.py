@@ -1196,3 +1196,37 @@ def test_the_graph_exports_as_a_download(tmp_path: Path) -> None:
     bare = client.get("/api/export?format=turtle&text=0").text
     assert "schema:articleBody" not in bare and "pl:EdgeRecord" in bare
     assert client.get("/api/export?format=rdfxml").status == 400
+
+
+def test_a_linkedin_export_is_imported_in_the_background(tmp_path: Path) -> None:
+    import time
+
+    from tests.linkedin_export_support import Share, make_export
+
+    client = client_for(tmp_path)
+    export = make_export(
+        tmp_path / "export.zip",
+        [
+            Share("2026-03-05 08:00:00", "Caching lesson one: flush on template change."),
+            Share("2026-03-06 08:00:00", "Agents lesson two: fewer tools, better plans."),
+            Share("2026-03-07 08:00:00", ""),
+        ],
+    )
+    started = client.post("/api/import/linkedin", raw_body=export.read_bytes())
+    assert started.status == 202
+    assert (started.json["posts"], started.json["reposts_without_text"]) == (2, 1)
+    deadline = time.monotonic() + 10
+    status = client.get("/api/import/linkedin").json
+    while status["state"] == "running" and time.monotonic() < deadline:
+        time.sleep(0.05)
+        status = client.get("/api/import/linkedin").json
+    assert status["state"] == "done", status
+    assert status["report"]["posts_added"] == 2
+    assert len(client.get("/api/articles").json["articles"]) == 2
+
+
+def test_a_file_that_is_not_an_export_is_refused_before_importing(tmp_path: Path) -> None:
+    client = client_for(tmp_path)
+    refused = client.post("/api/import/linkedin", raw_body=b"not a zip")
+    assert refused.status == 400 and ".zip" in refused.json["error"]
+    assert client.get("/api/import/linkedin").json["state"] == "idle"
