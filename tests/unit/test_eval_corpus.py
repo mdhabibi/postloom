@@ -58,7 +58,7 @@ def test_items_have_references_writers_can_name() -> None:
 
 def test_held_out_questions_are_valid_and_not_copied_from_the_benchmark() -> None:
     items = plan()
-    held = heldout.load(items)
+    held = heldout.load(items) + heldout.load(items, heldout.SEALED)
     originals = [q.text for q in questions(items)]
     for q in held:
         closest = max(originals, key=lambda o: heldout.overlap(q.text, o))

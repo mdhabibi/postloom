@@ -16,6 +16,8 @@ from pathlib import Path
 from scripts.eval.library import Item, Question
 
 HELDOUT = Path(__file__).with_name("heldout.toml")
+SEALED = Path(__file__).with_name("heldout-2.toml")
+"""A second held-out set, scored only when a release's changes are final (--unseal)."""
 KINDS = ("fact", "comment", "when", "broad", "absent")
 _WORD = re.compile(r"[a-z0-9]+")
 _STOP_WORDS = """a an and are about any did do does for from have how i in is it my of on

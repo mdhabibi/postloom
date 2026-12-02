@@ -339,3 +339,49 @@ def add_items(home: Path, embedder: EmbeddingProvider, items: list[Item]) -> Non
                 else:
                     c.index_article().execute(post.id)
         clock.advance(hours=1)
+
+
+COMPANIES = (
+    "Northwind Analytics",
+    "Quillbase",
+    "Helios Health",
+    "Copperline Labs",
+    "Fernway Retail",
+)
+"""Organisations named in commenters' headlines, for questions that go through people."""
+
+
+def people_questions(items: list[Item]) -> list[Question]:
+    """Questions answered by following the graph: a person to the posts they commented
+    on, an organisation to the people who work there. Scored apart from questions(),
+    so the benchmark's headline numbers stay comparable between releases."""
+    said: dict[str, dict[str, Item]] = {}
+    for item in items:
+        for m in item.comments:
+            if m.author_name != OWNER:
+                said.setdefault(m.author_name, {})[item.id] = item
+    out: list[Question] = []
+    for n, (name, where) in enumerate(sorted(said.items())):
+        if len(where) < 3:
+            continue
+        ids = frozenset(where)
+        ask = (
+            f"What has {name} said in the comments on my posts?",
+            f"Where did {name} comment, and what about?",
+            f"Show me {name.split()[0]} {name.split()[1]}'s comments.",
+        )[n % 3]
+        out.append(Question("person", ask, ids))
+        for theme in THEMES:
+            on = frozenset(i for i, it in where.items() if it.theme is theme)
+            if len(on) >= 2:
+                out.append(Question("person", f"What did {name} say about {theme.phrase}?", on))
+    for company in COMPANIES:
+        staff = [name for name, (headline, _) in PEOPLE.items() if company in headline]
+        where = {i: it for name in staff for i, it in said.get(name, {}).items()}
+        for theme in THEMES:
+            on = frozenset(i for i, it in where.items() if it.theme is theme)
+            if on:
+                out.append(
+                    Question("org", f"What did people from {company} say about {theme.phrase}?", on)
+                )
+    return out
