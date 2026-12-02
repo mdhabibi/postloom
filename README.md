@@ -160,7 +160,8 @@ articles and people, ask a question, or jump to a page. On first run:
 2. Click **Add**. For an article, paste it and the post that announced it; postloom
    restores the formatting, files it under your topics and indexes it. For a post that
    stands on its own, choose **Post** and paste it (no model needed; with one, postloom
-   also picks its topics).
+   also picks its topics). To bring in years of writing at once, choose **From a LinkedIn
+   export** and give it the .zip LinkedIn sends you ([how](docs/guide.md#importing-from-linkedin)).
 3. Open the article to read it and ask questions about it, or use the search box to search
    and ask across everything you've written. Answers cite the sections they come from, and
    when nothing relevant exists postloom says so instead of guessing.
@@ -206,6 +207,8 @@ too long for the limit you set, instead of letting them be silently cut off.
 
 ## What you can do
 
+- **Import from LinkedIn:** every post and article you've published, from the copy of your
+  data LinkedIn gives you; importing a newer export later only adds what's new.
 - **Comments and replies:** paste a comment section; postloom works out who answered whom,
   and drafts replies in your voice from the article and the whole thread.
 - **People:** everyone who engaged with you, across all your posts, with your private notes.
