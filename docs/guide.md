@@ -141,9 +141,10 @@ the index; forget one or clear them all on that page, or turn it off with
 `"remember_unanswered": false` in config.json (`POSTLOOM_REMEMBER_UNANSWERED=0`).
 
 If nothing in your library answers, postloom says so without calling the model, so a
-wrong question costs nothing. With the English search model, that decision is made by a
-small model on your computer that reads your question with the best passages (it is
-downloaded with your first question, about 80 MB). An answer that cites no source is
+wrong question costs nothing. That decision is made by a model on your computer that
+reads your question with the best passages, and it puts them in order (downloaded with
+your first question, about 570 MB). On an older computer, **Faster answers with a smaller
+model** in Settings uses an 80 MB one instead: English only, and it finds fewer answers. An answer that cites no source is
 marked as unverified. [How well this works](benchmark.md), measured.
 
 ## Fixing and organising
@@ -287,9 +288,10 @@ handy for servers and scripts.
 | Server address (Ollama, custom) | `POSTLOOM_BASE_URL` | the provider's |
 | Models per task | `POSTLOOM_EXTRACTION_MODEL`, `POSTLOOM_COMMENTS_MODEL`, `POSTLOOM_CHAT_MODEL`, `POSTLOOM_REPLY_MODEL` | the provider's defaults |
 | Search embeddings | `POSTLOOM_EMBEDDINGS` (`local`, `provider` or `off`) | `local` |
-| Language of your writing (local search model) | `POSTLOOM_LOCAL_EMBEDDING_MODEL` | English (`BAAI/bge-small-en-v1.5`); choose **Many languages** in Settings for `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` |
+| Language of your writing (local search model) | `POSTLOOM_LOCAL_EMBEDDING_MODEL` | English (`snowflake/snowflake-arctic-embed-m`); choose **Many languages** in Settings for `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` |
 | Minimum similarity for a meaning-based match | `POSTLOOM_MIN_SIMILARITY` | calibrated per embedding model |
-| A local model decides "not found" (a small English one, or a ~570 MB multilingual one with Many languages) | `POSTLOOM_RERANKING` (`0` to turn off) | on |
+| A local model (~570 MB) decides "not found" and orders the passages | `POSTLOOM_RERANKING` (`0` to turn off) | on |
+| Faster answers with a smaller model (~80 MB, English only, finds fewer answers) | `POSTLOOM_LIGHT_RERANKER` | off |
 | When to say "not found": `relaxed`, `balanced`, `strict` | `POSTLOOM_STRICTNESS` | `balanced` |
 | Keep questions the library couldn't answer | `POSTLOOM_REMEMBER_UNANSWERED` (`0` to turn off) | on |
 | Similarity needed to suggest a related article | `POSTLOOM_RELATED_SIMILARITY` | calibrated per embedding model |
