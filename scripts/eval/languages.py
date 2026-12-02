@@ -14,16 +14,19 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 import tomllib
 from dataclasses import replace
 from pathlib import Path
 
 from postloom.adapters.llm.local_embeddings import LocalEmbeddings
+from postloom.adapters.llm.local_reranker import LocalReranker
 from postloom.application.ports.reranker import Reranker
 from postloom.bootstrap import build_container
 from postloom.settings import Settings, Strictness
 from scripts.eval.corpus import THEMES, UNANSWERABLE
 from scripts.eval.library import Item, Question, build_library
+from scripts.eval.run import GateRecorder
 from tests.fakes import FakeChat
 
 MULTILINGUAL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -79,6 +82,42 @@ def score(
     return round(100 * found / len(answerable)), round(100 * empty / absent)
 
 
+MULTILINGUAL_RERANKER = "BAAI/bge-reranker-v2-m3-int8"
+"""Apache-2.0, ~570 MB: the candidate for deciding "not found" in other languages."""
+
+
+def gate_rows(
+    home: Path, embedder: LocalEmbeddings, asked: list[Question], reranker: Reranker
+) -> list[dict[str, object]]:
+    """Per question: what would be given with no gate, the best similarity (the cut-off's
+    evidence), the best reranker score, and the seconds the reranker took."""
+    recorder = GateRecorder(reranker)
+    settings = replace(Settings.load(home), reranking=True)
+    rows: list[dict[str, object]] = []
+    with build_container(settings, embedder=embedder, chat=FakeChat(), reranker=recorder) as c:
+        ask = c.ask_question()
+        ask.sources(asked[0].text)  # load the model before timing
+        for q in asked:
+            recorder.top = None
+            start = time.perf_counter()
+            given = sorted({s.article_id for s in ask.sources(q.text) if s.article_id})
+            seconds = time.perf_counter() - start
+            vector = embedder.embed_query(q.text)
+            hits = c.search_index.vector_search(vector, embedder.name, 1)
+            rows.append(
+                {
+                    "kind": q.kind,
+                    "question": q.text,
+                    "gold": sorted(q.gold),
+                    "given": given,
+                    "top_similarity": hits[0].score if hits else None,
+                    "top_score": recorder.top[0] if recorder.top else None,
+                    "seconds": round(seconds, 3),
+                }
+            )
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--home", type=Path, default=Path(".eval/languages-home"))
@@ -103,6 +142,10 @@ def main(argv: list[str] | None = None) -> int:
         cells = " | ".join(f"{f}% / {e}%" for f, e in rows[label].values())
         lines.append(f"| {label} | {cells} |")
         print(label, json.dumps(rows[label]), flush=True)
+    candidate = LocalReranker(args.models, MULTILINGUAL_RERANKER)
+    for code in CODES:
+        for row in gate_rows(args.home, embedder, asked[code], candidate):
+            print(f"LANGGATE {code} " + json.dumps(row, ensure_ascii=False), flush=True)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "languages.md").write_text("\n".join(lines) + "\n", "utf-8")
     print("\n".join(lines))
