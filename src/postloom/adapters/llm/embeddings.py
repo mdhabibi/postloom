@@ -82,7 +82,7 @@ def query_text(model: str, query: str) -> str:
         return f"search_query: {query}"
     if "e5" in name.split("/")[-1].split("-"):
         return f"query: {query}"
-    if "bge-" in name and "-en" in name:
+    if ("bge-" in name and "-en" in name) or "arctic-embed" in name:
         return f"Represent this sentence for searching relevant passages: {query}"
     return query
 
