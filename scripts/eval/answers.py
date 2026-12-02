@@ -50,7 +50,11 @@ def expected(items: list[Item]) -> dict[str, tuple[str, ...]]:
             if numbers:
                 out[fact.question] = numbers
         for fact in theme.comment_facts:
-            out[fact.question] = (fact.person.split()[-1],)
+            company = re.match(r"(?:At )?([A-Z]\w+(?: [A-Z]\w+)?)", fact.text)
+            asks_company = fact.question.lower().startswith("which company")
+            out[fact.question] = (
+                (company.group(1),) if asks_company and company else (fact.person.split()[-1],)
+            )
     return out
 
 
@@ -103,6 +107,7 @@ def score(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="qwen2.5:3b")
+    parser.add_argument("--shard", default="1/1", help="i/n: ask every n-th question, from i.")
     parser.add_argument("--home", type=Path, default=Path(".eval/answers-home"))
     parser.add_argument("--models", type=Path, default=Path(".eval/models"))
     args = parser.parse_args(argv)
@@ -110,11 +115,12 @@ def main(argv: list[str] | None = None) -> int:
     embedder = LocalEmbeddings(args.models)
     items = build_library(args.home, embedder)
     musts = expected(items)
+    i, n = (int(part) for part in args.shard.split("/"))
     asked = [q for q in questions(items) if not q.gold or q.text in musts]
-    score(args.home, embedder, args.model, asked, "benchmark", musts)
+    score(args.home, embedder, args.model, asked[i - 1 :: n], "benchmark", musts)
     for label, path in (("heldout", heldout.HELDOUT), ("heldout-2", heldout.SECOND)):
         absent = [q for q in heldout.load(items, path) if not q.gold]
-        score(args.home, embedder, args.model, absent, label, musts)
+        score(args.home, embedder, args.model, absent[i - 1 :: n], label, musts)
     return 0
 
 
