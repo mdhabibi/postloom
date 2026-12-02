@@ -1,0 +1,206 @@
+# Benchmark questions asked in other languages, about the same (English) library.
+#
+# Each entry is one of the benchmark's own questions, translated: `of` names it
+# ("fact:<subject>:<n>", "comment:<subject>:<n>", or "absent" for a question the library
+# can't answer). They measure postloom's multilingual search setting: whether a German or
+# Persian question finds the English passage that answers it, and whether "not found" holds.
+
+[[question]]
+of = "fact:caching:0"
+de = "Ab welcher Ähnlichkeit haben wir zwei Fragen als dieselbe behandelt?"
+fa = "برای اینکه دو پرسش را یکی در نظر بگیریم، چه آستانه‌ی شباهتی انتخاب کردیم؟"
+
+[[question]]
+of = "fact:caching:4"
+de = "Welcher Anteil der Anfragen wurde am Ende aus dem Cache beantwortet?"
+fa = "در نهایت چه سهمی از درخواست‌ها از کش پاسخ داده شد؟"
+
+[[question]]
+of = "comment:caching:0"
+de = "Wer hat festgestellt, dass der Schwellenwert für Deutsch und Polnisch niedriger sein muss?"
+fa = "چه کسی متوجه شد که آستانه برای آلمانی و لهستانی باید پایین‌تر باشد؟"
+
+[[question]]
+of = "fact:rag-eval:0"
+de = "Wie viele Testfragen enthält unser zentraler Retrieval-Benchmark?"
+fa = "بنچمارک اصلی بازیابی ما چند پرسش آزمایشی دارد؟"
+
+[[question]]
+of = "fact:rag-eval:4"
+de = "Wie teuer ist ein kompletter Durchlauf der Testsuite?"
+fa = "یک بار اجرای کامل مجموعه‌ی آزمون‌ها چقدر هزینه دارد؟"
+
+[[question]]
+of = "comment:rag-eval:0"
+de = "Wer hat vorgeschlagen, dass der Bewerter seine Belege zitieren soll?"
+fa = "چه کسی پیشنهاد کرد که ارزیاب شواهدش را نقل کند؟"
+
+[[question]]
+of = "fact:agents:0"
+de = "Was ist passiert, als wir die Zahl der Werkzeuge des Agenten reduziert haben?"
+fa = "وقتی تعداد ابزارهای عامل را کم کردیم چه اتفاقی افتاد؟"
+
+[[question]]
+of = "fact:agents:4"
+de = "Welche Grenze haben wir für die Anzahl der Schritte eines Agenten gesetzt?"
+fa = "برای تعداد گام‌هایی که یک عامل می‌تواند بردارد چه محدودیتی گذاشتیم؟"
+
+[[question]]
+of = "comment:agents:0"
+de = "Wer beschränkt Agenten mit einem eigenen Datenbankkonto, das nur lesen darf?"
+fa = "چه کسی عامل‌ها را با یک حساب پایگاه‌داده‌ی فقط‌خواندنی محدود می‌کند؟"
+
+[[question]]
+of = "fact:vector-search:0"
+de = "Wie viel besser war die Kombination aus Stichwort- und Vektorsuche als Vektoren allein?"
+fa = "ترکیب جست‌وجوی کلیدواژه‌ای و برداری چقدر بهتر از فقط جست‌وجوی برداری بود؟"
+
+[[question]]
+of = "fact:vector-search:4"
+de = "Wie viel hat der Verzicht auf den verwalteten Vektorspeicher eingespart?"
+fa = "کنار گذاشتن پایگاه برداری مدیریت‌شده چقدر صرفه‌جویی کرد؟"
+
+[[question]]
+of = "comment:vector-search:0"
+de = "Wer gewichtet exakte Treffer im Titel dreifach?"
+fa = "چه کسی وزن تطابق دقیق عنوان را سه برابر می‌کند؟"
+
+[[question]]
+of = "fact:fine-tuning:0"
+de = "Wie viele Trainingsbeispiele brauchte das kleine Modell, um aufzuholen?"
+fa = "مدل کوچک برای رسیدن به سطح مدل بزرگ به چند نمونه‌ی آموزشی نیاز داشت؟"
+
+[[question]]
+of = "fact:fine-tuning:4"
+de = "Welcher Teil der Daten wurde verworfen, und warum?"
+fa = "چه بخشی از داده‌ها کنار گذاشته شد و چرا؟"
+
+[[question]]
+of = "comment:fine-tuning:0"
+de = "Wer hat dasselbe Ergebnis mit nur 2.000 Beispielen erreicht?"
+fa = "چه کسی با فقط ۲۰۰۰ نمونه به همان نتیجه رسید؟"
+
+[[question]]
+of = "fact:security:0"
+de = "Wie hat ein Dokument den Assistenten dazu gebracht, Daten nach außen zu senden?"
+fa = "یک سند چطور دستیار را فریب داد تا داده‌ها را به بیرون بفرستد؟"
+
+[[question]]
+of = "fact:security:4"
+de = "Welcher Formatierungstrick hat unbemerkt Informationen preisgegeben?"
+fa = "کدام ترفند قالب‌بندی بی‌آنکه کسی متوجه شود اطلاعات را لو داد؟"
+
+[[question]]
+of = "comment:security:0"
+de = "Wer entfernt Links aus Antworten, außer die Seite ist freigegeben?"
+fa = "چه کسی پیوندها را از پاسخ‌ها حذف می‌کند مگر اینکه سایت تأییدشده باشد؟"
+
+[[question]]
+of = "fact:serving:0"
+de = "Auf welcher Hardware lief das Modell, und was hat sie pro Monat gekostet?"
+fa = "مدل را روی چه سخت‌افزاری اجرا کردیم و ماهانه چقدر هزینه داشت؟"
+
+[[question]]
+of = "fact:serving:4"
+de = "Wie lange dauert es, bis ein neuer Modellserver bereit ist?"
+fa = "چقدر طول می‌کشد تا یک سرور مدل جدید آماده شود؟"
+
+[[question]]
+of = "comment:serving:0"
+de = "Wer hat empfohlen, immer einen Modellserver laufen zu lassen?"
+fa = "چه کسی توصیه کرد همیشه یک سرور مدل روشن بماند؟"
+
+[[question]]
+of = "fact:observability:0"
+de = "Welche drei Kennzahlen prüfen wir jeden Morgen als Erstes?"
+fa = "هر روز صبح اول از همه کدام سه عدد را بررسی می‌کنیم؟"
+
+[[question]]
+of = "fact:observability:4"
+de = "Wie lange speichern wir ausführliche Anfrage-Logs?"
+fa = "لاگ‌های کامل درخواست‌ها را چه مدت نگه می‌داریم؟"
+
+[[question]]
+of = "comment:observability:0"
+de = "Wer prüft, dass der Anbieter die Modellversion nicht geändert hat?"
+fa = "چه کسی بررسی می‌کند که ارائه‌دهنده نسخه‌ی مدل را عوض نکرده باشد؟"
+
+[[question]]
+of = "fact:vision:0"
+de = "Wie genau hat das neue Modell Gesamtbeträge gelesen, verglichen mit vorher?"
+fa = "مدل جدید در خواندن مبلغ‌های کل در مقایسه با قبل چقدر دقیق بود؟"
+
+[[question]]
+of = "fact:vision:4"
+de = "Wie gut kam das Modell mit Handschrift zurecht?"
+fa = "مدل با دست‌خط چقدر خوب کنار آمد؟"
+
+[[question]]
+of = "comment:vision:0"
+de = "Wer hat vorgeschlagen, Tabellen als CSV zu extrahieren, bevor die Summen gelesen werden?"
+fa = "چه کسی پیشنهاد کرد جدول‌ها پیش از خواندن جمع‌ها به CSV استخراج شوند؟"
+
+[[question]]
+of = "fact:multilingual:0"
+de = "Wie viel mehr kostet derselbe Text in anderen Sprachen?"
+fa = "همان متن در زبان‌های دیگر چقدر گران‌تر تمام می‌شود؟"
+
+[[question]]
+of = "fact:multilingual:4"
+de = "Seit wann unterstützen wir Polnisch, und was hat es gekostet?"
+fa = "از کی پشتیبانی از لهستانی را شروع کردیم و چه چیزی لازم داشت؟"
+
+[[question]]
+of = "comment:multilingual:0"
+de = "Welches Unternehmen hat hohe Token-Kosten für Finnisch gemessen?"
+fa = "کدام شرکت هزینه‌ی بالای توکن برای فنلاندی را اندازه گرفت؟"
+
+[[question]]
+of = "absent"
+de = "Was habe ich über Kubernetes-Operatoren für Kafka geschrieben?"
+fa = "درباره‌ی اپراتورهای کوبرنتیز برای کافکا چه نوشتم؟"
+
+[[question]]
+of = "absent"
+de = "Hat jemand einen Laptop empfohlen, um Modelle lokal laufen zu lassen?"
+fa = "کسی لپ‌تاپی برای اجرای محلی مدل‌ها پیشنهاد داد؟"
+
+[[question]]
+of = "absent"
+de = "Was habe ich über Spracherkennung für Callcenter gesagt?"
+fa = "درباره‌ی بازشناسی گفتار برای مراکز تماس چه گفتم؟"
+
+[[question]]
+of = "absent"
+de = "Wer hat nach Graph Neural Networks zur Betrugserkennung gefragt?"
+fa = "چه کسی درباره‌ی شبکه‌های عصبی گرافی برای کشف تقلب پرسید؟"
+
+[[question]]
+of = "absent"
+de = "Was habe ich über Reinforcement Learning from Human Feedback gepostet?"
+fa = "درباره‌ی یادگیری تقویتی از بازخورد انسانی چه پست گذاشتم؟"
+
+[[question]]
+of = "absent"
+de = "Was haben Kommentatoren über Anbieter für Datenannotation und ihre Preise gesagt?"
+fa = "کامنت‌گذارها درباره‌ی شرکت‌های برچسب‌گذاری داده و قیمت‌هایشان چه گفتند؟"
+
+[[question]]
+of = "absent"
+de = "Wie sind wir mit DSGVO-Löschanfragen im Vektorspeicher umgegangen?"
+fa = "درخواست‌های حذف داده بر اساس GDPR را در پایگاه برداری چطور مدیریت کردیم؟"
+
+[[question]]
+of = "absent"
+de = "Was habe ich über Umsatzprognosen mit Zeitreihenmodellen geschrieben?"
+fa = "درباره‌ی پیش‌بینی فروش با مدل‌های سری زمانی چه نوشتم؟"
+
+[[question]]
+of = "absent"
+de = "Hat jemand Rust für das Ausliefern von Modellen erwähnt?"
+fa = "کسی به Rust برای سرو کردن مدل‌ها اشاره کرد؟"
+
+[[question]]
+of = "absent"
+de = "Was habe ich über Modelle auf Mobiltelefonen gesagt?"
+fa = "درباره‌ی اجرای مدل‌ها روی گوشی موبایل چه گفتم؟"
