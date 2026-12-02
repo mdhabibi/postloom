@@ -100,8 +100,7 @@ class GateRecorder:
     def name(self) -> str:
         return self._inner.name
 
-    @property
-    def relevant_score(self) -> float:
+    def bar(self, strictness: str) -> float:
         return float("-inf")
 
     def scores(self, query: str, passages: Sequence[str]) -> list[float]:

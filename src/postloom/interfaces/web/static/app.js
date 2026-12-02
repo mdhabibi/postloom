@@ -2366,7 +2366,17 @@ function strictnessSection(s) {
     h("p", { class: "hint" }, "How sure postloom must be that your library holds an answer before the model answers from it. ",
       h("a", { href: "https://github.com/mdhabibi/postloom/blob/main/docs/benchmark.md", target: "_blank", rel: "noopener" }, "How each level scores"), "."),
     h("div", { class: "inline-field" }, h("label", { class: "visually-hidden", for: "strictness" }, "Strictness"), select),
-    hint);
+    hint,
+    h("label", { class: "check" },
+      h("input", { type: "checkbox", id: "light_reranker", checked: Boolean(s.light_reranker), onchange: async (event) => {
+        try {
+          await api("/api/settings", { method: "PUT", body: { light_reranker: event.target.checked } });
+          toast("Saved");
+        } catch (error) {
+          toast(error.message);
+        }
+      } }),
+      " Faster answers with a smaller model (English only): about half a second per question instead of 1\u20133, but it misses more answers asked in other words."));
 }
 
 async function saveOwnerName() {

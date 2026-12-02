@@ -20,25 +20,21 @@ from typing import Any
 
 from postloom.application.errors import ProviderUnavailableError
 
-DEFAULT_RERANKER = "Xenova/ms-marco-MiniLM-L-6-v2"
-MULTILINGUAL_RERANKER = "BAAI/bge-reranker-v2-m3-int8"
-"""For postloom's multilingual search: reads about a hundred languages (Apache-2.0,
-~570 MB, slower: about 2 s per question on a laptop CPU)."""
-RELEVANT_SCORE = -5.5
-"""The lowest score at which the best passage counts as an answer, for the default model
-at the default strictness. Chosen on the retrieval benchmark (scripts/eval): every
-"balanced" bar from -6.0 to -4.7 says "not found" to 23 of its 24 unanswerable
-questions, and -5.5 sits in the middle, away from both edges."""
+ACCURATE_RERANKER = "BAAI/bge-reranker-v2-m3-int8"
+"""The default: reads about a hundred languages and recognises a question asked in other
+words far better than the light one (Apache-2.0, ~570 MB; 1-3 s per question on a laptop)."""
+LIGHT_RERANKER = "Xenova/ms-marco-MiniLM-L-6-v2"
+"""For slower computers: English only, ~80 MB, about half a second per question."""
+DEFAULT_RERANKER = ACCURATE_RERANKER
+MULTILINGUAL_RERANKER = ACCURATE_RERANKER
 
-
-MULTILINGUAL_RELEVANT_SCORE = -5.0
-"""Chosen on the English versions of the languages benchmark (scripts/eval/languages.py):
-with it, German and Persian questions without an answer get "not found" 10 times in 10,
-against never with the similarity cut-off."""
-RELEVANT_SCORES = {
-    DEFAULT_RERANKER: RELEVANT_SCORE,
-    MULTILINGUAL_RERANKER: MULTILINGUAL_RELEVANT_SCORE,
+BARS: dict[str, dict[str, float]] = {
+    ACCURATE_RERANKER: {"relaxed": -5.5, "balanced": -4.0, "strict": -3.0},
+    LIGHT_RERANKER: {"relaxed": -8.0, "balanced": -5.5, "strict": -4.5},
 }
+"""The lowest best score that counts as an answer, per model and strictness. Chosen on the
+retrieval benchmark's own questions (scripts/eval/models.py), never on held-out ones; see
+docs/benchmark.md."""
 
 
 class LocalReranker:
@@ -52,9 +48,8 @@ class LocalReranker:
     def name(self) -> str:
         return f"local:{self._model_name}"
 
-    @property
-    def relevant_score(self) -> float:
-        return RELEVANT_SCORES.get(self._model_name, float("-inf"))
+    def bar(self, strictness: str) -> float:
+        return BARS.get(self._model_name, {}).get(strictness, float("-inf"))
 
     def scores(self, query: str, passages: Sequence[str]) -> list[float]:
         if not passages:

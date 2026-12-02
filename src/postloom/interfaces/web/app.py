@@ -272,6 +272,7 @@ def create_app(
                 "vault": str(settings.vault_dir),
                 "owner_name": settings.owner_name,
                 "strictness": settings.strictness,
+                "light_reranker": settings.light_reranker,
                 "provider": None
                 if spec is None
                 else {

@@ -33,8 +33,8 @@ from postloom.adapters.llm.local_embeddings import (
     local_embeddings_installed,
 )
 from postloom.adapters.llm.local_reranker import (
-    DEFAULT_RERANKER,
-    MULTILINGUAL_RERANKER,
+    ACCURATE_RERANKER,
+    LIGHT_RERANKER,
     LocalReranker,
 )
 from postloom.adapters.llm.providers import PRICES, build_backend
@@ -462,7 +462,8 @@ def build_container(
     if reranker is None and settings.reranking and isinstance(embedder, LocalEmbeddings):
         # A small English reranker for English search; a larger one that reads many
         # languages for multilingual search. With provider embeddings, the cutoff decides.
-        model = DEFAULT_RERANKER if english_only else MULTILINGUAL_RERANKER
+        light = english_only and settings.light_reranker
+        model = LIGHT_RERANKER if light else ACCURATE_RERANKER
         reranker = LocalReranker(settings.models_dir, model)
 
     journal = FileEdgeJournal(settings.vault_dir)
