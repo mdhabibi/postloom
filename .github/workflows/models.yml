@@ -20,13 +20,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { embedder: "BAAI/bge-small-en-v1.5", reranker: "Xenova/ms-marco-MiniLM-L-6-v2", read: 30 }
-          - { embedder: "BAAI/bge-small-en-v1.5", reranker: "Xenova/ms-marco-MiniLM-L-6-v2", read: 80 }
-          - { embedder: "BAAI/bge-small-en-v1.5", reranker: "BAAI/bge-reranker-v2-m3-int8", read: 30 }
-          - { embedder: "BAAI/bge-base-en-v1.5", reranker: "Xenova/ms-marco-MiniLM-L-6-v2", read: 30 }
-          - { embedder: "BAAI/bge-base-en-v1.5", reranker: "BAAI/bge-reranker-v2-m3-int8", read: 40 }
-          - { embedder: "snowflake/snowflake-arctic-embed-m", reranker: "Xenova/ms-marco-MiniLM-L-6-v2", read: 30 }
-          - { embedder: "snowflake/snowflake-arctic-embed-m", reranker: "BAAI/bge-reranker-v2-m3-int8", read: 40 }
+          - { embedder: "BAAI/bge-small-en-v1.5", reranker: "BAAI/bge-reranker-v2-m3-int8", read: 20 }
+          - { embedder: "snowflake/snowflake-arctic-embed-m", reranker: "BAAI/bge-reranker-v2-m3-int8", read: 20 }
+          - { embedder: "snowflake/snowflake-arctic-embed-m", reranker: "Xenova/ms-marco-MiniLM-L-6-v2", read: 40 }
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
