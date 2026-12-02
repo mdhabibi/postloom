@@ -35,7 +35,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .eval/models
-          key: eval-models-bge-small-en-v1.5
+          key: eval-models-arctic-m3
       - name: Run the benchmark
         env:
           PYTHONPATH: .

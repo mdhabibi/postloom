@@ -33,10 +33,10 @@ def test_local_vectors_are_unit_length_and_meaningful() -> None:
         ]
     )
     query = model.embed_query("when can I reuse a cached model answer?")
-    assert len(query) == 384
+    assert len(query) == 768
     assert abs(dot(query, query) - 1.0) < 1e-4
     assert dot(query, cache) > dot(query, leak) > dot(query, pasta)
-    assert model.name == "local:BAAI/bge-small-en-v1.5"
+    assert model.name == "local:snowflake/snowflake-arctic-embed-m"
 
 
 def test_local_reranker_tells_an_answer_from_other_passages() -> None:

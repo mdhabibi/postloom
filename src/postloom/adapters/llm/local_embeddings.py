@@ -4,7 +4,7 @@ The default for every provider: search, related-article links and the graph then
 nothing, work offline after the first run, and behave the same whichever chat provider
 the user picks (Anthropic, for one, has no embedding API).
 
-The model (~70 MB for the default) is downloaded once into ``<home>/models`` on first
+The model (~430 MB for the default) is downloaded once into ``<home>/models`` on first
 use. Loading is lazy and thread-safe, so starting postloom stays instant.
 """
 
@@ -21,11 +21,15 @@ from postloom.adapters.llm.embeddings import document_text, normalize, query_tex
 from postloom.application.errors import ProviderUnavailableError
 from postloom.application.ports.embeddings import DocumentText, Vector
 
-DEFAULT_LOCAL_MODEL = "BAAI/bge-small-en-v1.5"
-"""English, 384 dimensions, ~70 MB."""
+DEFAULT_LOCAL_MODEL = "snowflake/snowflake-arctic-embed-m"
+"""English, 768 dimensions, ~430 MB (Apache-2.0). Chosen on the retrieval benchmark over
+bge-small and bge-base: with the accurate reranker it finds the right source most often,
+at the benchmark's size and at ten times it (scripts/eval/models.py)."""
+PREVIOUS_LOCAL_MODEL = "BAAI/bge-small-en-v1.5"
+"""The default before 0.5.0: English, 384 dimensions, ~70 MB."""
 MULTILINGUAL_LOCAL_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 """50+ languages, 384 dimensions, ~220 MB."""
-ENGLISH_ONLY_MODELS = frozenset({DEFAULT_LOCAL_MODEL})
+ENGLISH_ONLY_MODELS = frozenset({DEFAULT_LOCAL_MODEL, PREVIOUS_LOCAL_MODEL})
 
 _BATCH_SIZE = 32
 
@@ -76,7 +80,7 @@ class LocalEmbeddings:
                 except Exception as error:  # download or model errors, from many libraries
                     raise ProviderUnavailableError(
                         f"Couldn't load the local embedding model {self._model_name}. The "
-                        "first run downloads it (~70 MB), which needs an internet connection. "
+                        "first run downloads it (70-430 MB), which needs an internet connection. "
                         f"({error})"
                     ) from error
             return self._model

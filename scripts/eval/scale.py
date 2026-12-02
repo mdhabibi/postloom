@@ -166,7 +166,7 @@ def measure(
 VARIANTS: dict[str, dict[str, object]] = {
     "as shipped (reranker's order)": {},
     "as in 0.3.1 (fused order)": {"ORDER_BY_RERANKER": False},
-    "pool 100, rerank 60": {"POOL": 100, "RERANKED": 60},
+    "pool 100, rerank 60": {"POOL": 100, "READ_OVERRIDE": 60},
 }
 """Ways of choosing passages, measured at both sizes (one at a time)."""
 

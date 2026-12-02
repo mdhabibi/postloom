@@ -29,8 +29,8 @@ DEFAULT_RERANKER = ACCURATE_RERANKER
 MULTILINGUAL_RERANKER = ACCURATE_RERANKER
 
 BARS: dict[str, dict[str, float]] = {
-    ACCURATE_RERANKER: {"relaxed": -5.5, "balanced": -4.0, "strict": -3.0},
-    LIGHT_RERANKER: {"relaxed": -8.0, "balanced": -5.5, "strict": -4.5},
+    ACCURATE_RERANKER: {"relaxed": -5.5, "balanced": -4.5, "strict": -3.5},
+    LIGHT_RERANKER: {"relaxed": -7.0, "balanced": -6.0, "strict": -5.0},
 }
 """The lowest best score that counts as an answer, per model and strictness. Chosen on the
 retrieval benchmark's own questions (scripts/eval/models.py), never on held-out ones; see
@@ -47,6 +47,13 @@ class LocalReranker:
     @property
     def name(self) -> str:
         return f"local:{self._model_name}"
+
+    @property
+    def reads(self) -> int:
+        """How many candidates it reads per question: the accurate one is slower, so it
+        reads the best 20 (measured: within 2-4 points of reading 40, at a third of the
+        time); the light one reads 40."""
+        return 20 if self._model_name == ACCURATE_RERANKER else 40
 
     def bar(self, strictness: str) -> float:
         return BARS.get(self._model_name, {}).get(strictness, float("-inf"))
