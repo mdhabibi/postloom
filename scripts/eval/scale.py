@@ -28,6 +28,7 @@ from datetime import date, timedelta
 from functools import partial
 from pathlib import Path
 
+import postloom.application.use_cases.ask_question as ask_module
 from postloom.adapters.llm.local_reranker import LocalReranker
 from postloom.application.ports.embeddings import EmbeddingProvider
 from postloom.application.ports.reranker import Reranker
@@ -162,6 +163,27 @@ def measure(
     }
 
 
+VARIANTS: dict[str, dict[str, object]] = {
+    "as in 0.3.1": {},
+    "pool of 100": {"POOL": 100},
+    "reranker's order": {"ORDER_BY_RERANKER": True},
+    "pool 100, rerank 60, reranker's order": {
+        "POOL": 100,
+        "RERANKED": 60,
+        "ORDER_BY_RERANKER": True,
+    },
+}
+"""Ways of choosing passages, measured at both sizes (one at a time)."""
+
+
+def with_variant(settings: dict[str, object]) -> dict[str, object]:
+    """Apply a variant's constants to AskQuestion's module; returns the old values."""
+    old = {name: getattr(ask_module, name) for name in settings}
+    for name, value in settings.items():
+        setattr(ask_module, name, value)
+    return old
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--embedder", choices=("local", "fake"), default="local")
@@ -174,40 +196,46 @@ def main(argv: list[str] | None = None) -> int:
     reranker = LocalReranker(args.models) if args.embedder == "local" else None
     items = build_library(args.home, embedder)
     asked = [q for q in questions(items) if q.kind != "broad"]
-    rows: dict[str, dict[str, object]] = {"1x": measure(args.home, embedder, asked, reranker)}
-    print("1x", json.dumps(rows["1x"]), flush=True)
+    rows: dict[str, dict[str, dict[str, object]]] = {name: {} for name in VARIANTS}
 
-    extra = fillers(items)
+    def measure_all(size: str) -> None:
+        for name, constants in VARIANTS.items():
+            old = with_variant(constants)
+            try:
+                rows[name][size] = measure(args.home, embedder, asked, reranker)
+            finally:
+                with_variant(old)
+            print(size, name, json.dumps(rows[name][size]), flush=True)
+
+    measure_all("1x")
     start = time.perf_counter()
-    add_items(args.home, embedder, extra)
-    added_seconds = time.perf_counter() - start
-    rows["10x"] = measure(args.home, embedder, asked, reranker)
-    rows["10x"]["seconds_to_add_1000"] = round(added_seconds)
+    add_items(args.home, embedder, fillers(items))
+    added_seconds = round(time.perf_counter() - start)
+    measure_all("10x")
     database = sum(f.stat().st_size for f in args.home.rglob("*.db*") if f.is_file())
-    rows["10x"]["index_megabytes"] = round(database / 1e6, 1)
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    rows["10x"]["peak_memory_megabytes"] = round(peak / (1e6 if sys.platform == "darwin" else 1e3))
-    print("10x", json.dumps(rows["10x"]), flush=True)
+    peak_mb = round(peak / (1e6 if sys.platform == "darwin" else 1e3))
 
     decider = "local reranker, balanced" if reranker else "similarity cut-off, balanced"
+    first = next(iter(rows.values()))
     lines = [
         f"# The benchmark at ten times the size ({embedder.name}, {decider})\n",
-        f"{len(asked)} questions (broad ones left out; see scale.py).\n",
-        "| | 1x | 10x |",
+        f"{len(asked)} questions (broad ones left out; see scale.py); "
+        f"{first['1x']['items']} articles and posts, then {first['10x']['items']}. "
+        'Answerable found / correctly "not found" / median seconds per question.\n',
+        "| Choosing passages | 1x | 10x |",
         "|---|---:|---:|",
-        f"| Articles and posts | {rows['1x']['items']} | {rows['10x']['items']} |",
-        f"| Answerable: right source found | {rows['1x']['answerable_found']}% | "
-        f"{rows['10x']['answerable_found']}% |",
-        f'| Not in the library: correctly "not found" | {rows["1x"]["correct_not_found"]}% | '
-        f"{rows['10x']['correct_not_found']}% |",
-        f"| Seconds per question, median | {rows['1x']['seconds_p50']} | "
-        f"{rows['10x']['seconds_p50']} |",
-        f"| Seconds per question, 95th percentile | {rows['1x']['seconds_p95']} | "
-        f"{rows['10x']['seconds_p95']} |",
+    ]
+    for name, sizes in rows.items():
+        cells = [
+            f"{r['answerable_found']}% / {r['correct_not_found']}% / {r['seconds_p50']} s"
+            for r in (sizes["1x"], sizes["10x"])
+        ]
+        lines.append(f"| {name} | {cells[0]} | {cells[1]} |")
+    lines += [
         "",
-        f"Adding the 1,000: {rows['10x']['seconds_to_add_1000']} s; index "
-        f"{rows['10x']['index_megabytes']} MB; peak memory "
-        f"{rows['10x']['peak_memory_megabytes']} MB.",
+        f"Adding the 1,000: {added_seconds} s; index {round(database / 1e6, 1)} MB; peak "
+        f"memory {peak_mb} MB.",
     ]
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "scale.md").write_text("\n".join(lines) + "\n", "utf-8")

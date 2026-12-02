@@ -89,6 +89,9 @@ PERIOD_POOL = 400
 RERANKED = 30
 """Candidates the cross-encoder reads to decide whether anything answers the question."""
 RRF_K = 60
+ORDER_BY_RERANKER = False
+"""Choose passages in the cross-encoder's order rather than the fused one (measured in
+scripts/eval/scale.py)."""
 EVIDENCE_MARGIN = 0.13
 """How far below the strict similarity cutoff a passage may be and still count as
 evidence, once the question is known to have an answer."""
@@ -217,6 +220,8 @@ class _Candidate:
     similarity: float = 0.0
     """Closeness in meaning; 0 when only keyword search found it."""
     fused: float = 0.0
+    reranked: float | None = None
+    """The cross-encoder's score, when it read this passage."""
 
     @property
     def text(self) -> str:
@@ -554,6 +559,10 @@ class AskQuestion:
         label = period.label if period is not None else None
         if not evidence or not self._answers(queries[-1], pool):
             return _Passages([], 0, label)
+        if ORDER_BY_RERANKER and any(c.reranked is not None for c in evidence):
+            # The cross-encoder read these with the question: its order first, then the
+            # rest in fused order.
+            evidence.sort(key=lambda c: -c.reranked if c.reranked is not None else 1e9)
         broad = bool(_BROAD.search(question))
         limit, per_item = (BROAD_SOURCES, 1) if broad else (MAX_SOURCES, PER_ITEM)
         # Breadth first: the best passage of as many articles and posts as fit, then
@@ -627,6 +636,8 @@ class AskQuestion:
             except ProviderError:
                 scores = None  # e.g. the model can't be downloaded: fall back
             if scores:
+                for candidate, score in zip(top, scores, strict=False):
+                    candidate.reranked = score
                 bar = self._reranker.relevant_score + STRICTNESS_SHIFT[self._strictness]
                 return max(scores) >= bar
         cutoff = self._min_similarity + CUTOFF_SHIFT[self._strictness]
