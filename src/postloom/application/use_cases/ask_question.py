@@ -68,7 +68,13 @@ from postloom.domain.entities import CATEGORY_NAMES, PERSON, Category
 from postloom.domain.graph import EdgeKind, NodeId
 from postloom.domain.people import Person
 from postloom.domain.periods import Period, period_in
-from postloom.domain.text import mentions, plain_letters, significant_terms, term_coverage
+from postloom.domain.text import (
+    STOPWORDS,
+    mentions,
+    plain_letters,
+    significant_terms,
+    term_coverage,
+)
 
 MAX_SOURCES = 8
 BROAD_SOURCES = 16
@@ -353,31 +359,57 @@ class AskQuestion:
         return items
 
     # -- one person -----------------------------------------------------------------
-    def _person_items(self, person_id: NodeId, limit: int | None = None) -> list[_Item]:
+    def _person_items(
+        self, person_id: NodeId, limit: int | None = None, about: str | None = None
+    ) -> list[_Item]:
+        """What you know about a person, then their conversations: all of them, or the
+        ``limit`` that best match ``about`` (the question), one per article or post first."""
         person = self._repository.get_person(person_id)
         if person is None:
             raise ApplicationError(f"Unknown person: {person_id}")
-        items: list[_Item] = [
-            (
-                None,
-                person.name,
-                "What you know about them",
-                self._person_card(person),
-                "person",
-                person.id,
-            )
-        ]
-        posts = dict.fromkeys(c.post for c in comments_by(self._repository, person_id))
-        for post_id in posts:
-            item = item_of_post(self._repository, post_id)
-            if item is None:
-                continue
-            for thread in thread_texts(self._repository.comments_on(post_id)):
-                if person_id not in thread.participants:
+        card: _Item = (
+            None,
+            person.name,
+            "What you know about them",
+            self._person_card(person),
+            "person",
+            person.id,
+        )
+        return [card, *self._conversations([person], about or "", limit)]
+
+    def _conversations(
+        self, people: Sequence[Person], about: str, limit: int | None
+    ) -> list[_Item]:
+        """The comment threads these people took part in. With a question, ranked by how
+        many of its words they share (names aside), one per article or post before a
+        second; otherwise in the order they were written."""
+        found: list[tuple[_Item, int, int]] = []
+        names = {w for p in people for w in _words(p.name)}
+        wanted = _words(about) - names
+        for person in people:
+            posts = dict.fromkeys(c.post for c in comments_by(self._repository, person.id))
+            for post_id in posts:
+                item = item_of_post(self._repository, post_id)
+                if item is None:
                     continue
-                section = f"Conversation with {person.name}"
-                items.append((item.id, item.title, section, thread.text, "comments", person.id))
-        return items if limit is None else items[: limit + 1]
+                for thread in thread_texts(self._repository.comments_on(post_id)):
+                    if person.id not in thread.participants:
+                        continue
+                    section = f"Conversation with {person.name}"
+                    text = thread.text
+                    shared = len(wanted & (_words(text) | _words(item.title)))
+                    entry = (item.id, item.title, section, text, "comments", person.id)
+                    found.append((entry, shared, len(found)))
+        if wanted:
+            found.sort(key=lambda f: (-f[1], f[2]))
+        seen: set[NodeId | None] = set()
+        first: list[_Item] = []
+        rest: list[_Item] = []
+        for entry, _, _ in found:
+            (rest if entry[0] in seen else first).append(entry)
+            seen.add(entry[0])
+        ordered = first + rest
+        return ordered if limit is None else ordered[:limit]
 
     def _person_card(self, person: Person) -> str:
         written = comments_by(self._repository, person.id)
@@ -425,8 +457,13 @@ class AskQuestion:
         """Facts about the people, topics and series the question names."""
         repo = self._repository
         items: list[_Item] = []
-        for person in _named_people(asked, list(repo.list_people()))[:MAX_NAMED]:
-            items += self._person_items(person.id, limit=MAX_CONVERSATIONS)
+        people = list(repo.list_people())
+        named = _named_people(asked, people)[:MAX_NAMED]
+        for person in named:
+            items += self._person_items(person.id, limit=MAX_CONVERSATIONS, about=asked)
+        for organisation, staff in _people_at(asked, people, named):
+            items.append(_staff_card(organisation, staff))
+            items += self._conversations(staff, asked, MAX_CONVERSATIONS)
 
         articles = list(repo.list_articles())
         library = list_items(repo)
@@ -756,3 +793,45 @@ def statements(text: str) -> str:
     the closest match a cross-encoder can find, and no answer at all."""
     kept = [s for s in _SENTENCE.findall(text) if not s.rstrip().endswith("?")]
     return " ".join(s.strip() for s in kept if s.strip())
+
+
+def _words(text: str) -> set[str]:
+    return {
+        w for w in re.findall(r"[a-z0-9]+", text.casefold()) if w not in STOPWORDS and len(w) > 2
+    }
+
+
+_ORGANISATION = re.compile(r"(?:\bat\s+|,\s*|@\s*)([A-Z][\w&.-]*(?:\s+[A-Z][\w&.-]*)*)\s*$")
+
+
+def organisation_of(headline: str | None) -> str | None:
+    """The organisation in a headline like "Staff ML Engineer at Northwind Analytics" or
+    "Data Scientist, Helios Health": capitalised words after "at", "@" or a last comma."""
+    if not headline:
+        return None
+    first = headline.split("|")[0].strip()
+    found = _ORGANISATION.search(first)
+    return found[1].strip() if found else None
+
+
+def _people_at(
+    asked: str, people: Sequence[Person], named: Sequence[Person]
+) -> list[tuple[str, list[Person]]]:
+    """Organisations the question names that people in the library work at (by their
+    headlines), with those people: "what did people from Helios Health say?"."""
+    by_organisation: dict[str, list[Person]] = {}
+    for person in people:
+        organisation = organisation_of(person.headline)
+        if organisation and person.id != OWNER and person not in named:
+            by_organisation.setdefault(organisation, []).append(person)
+    return [
+        (organisation, staff)
+        for organisation, staff in by_organisation.items()
+        if mentions(asked, organisation)
+    ][:MAX_NAMED]
+
+
+def _staff_card(organisation: str, staff: Sequence[Person]) -> _Item:
+    lines = [f"People in your library who work at {organisation} (from their headlines):"]
+    lines += [f"- {p.name}: {p.headline}" for p in staff]
+    return (None, organisation, "People there", "\n".join(lines), "person", None)
