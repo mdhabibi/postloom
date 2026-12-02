@@ -20,7 +20,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from postloom.adapters.llm.local_embeddings import LocalEmbeddings
-from postloom.adapters.llm.local_reranker import LocalReranker
+from postloom.adapters.llm.local_reranker import MULTILINGUAL_RERANKER, LocalReranker
 from postloom.application.ports.reranker import Reranker
 from postloom.bootstrap import build_container
 from postloom.settings import Settings, Strictness
@@ -82,10 +82,6 @@ def score(
     return round(100 * found / len(answerable)), round(100 * empty / absent)
 
 
-MULTILINGUAL_RERANKER = "BAAI/bge-reranker-v2-m3-int8"
-"""Apache-2.0, ~570 MB: the candidate for deciding "not found" in other languages."""
-
-
 def gate_rows(
     home: Path, embedder: LocalEmbeddings, asked: list[Question], reranker: Reranker
 ) -> list[dict[str, object]]:
@@ -128,7 +124,10 @@ def main(argv: list[str] | None = None) -> int:
     embedder = LocalEmbeddings(args.models, MULTILINGUAL)
     items = build_library(args.home, embedder)
     asked = load(items)
-    deciders: dict[str, Reranker | None] = {"similarity cut-off": None}
+    deciders: dict[str, Reranker | None] = {
+        "similarity cut-off (0.3)": None,
+        "multilingual reranker (0.4)": LocalReranker(args.models, MULTILINGUAL_RERANKER),
+    }
     lines = [
         "# The benchmark in other languages (multilingual search)\n",
         "40 questions each (30 with an answer, 10 without) about the English library. "
@@ -142,10 +141,6 @@ def main(argv: list[str] | None = None) -> int:
         cells = " | ".join(f"{f}% / {e}%" for f, e in rows[label].values())
         lines.append(f"| {label} | {cells} |")
         print(label, json.dumps(rows[label]), flush=True)
-    candidate = LocalReranker(args.models, MULTILINGUAL_RERANKER)
-    for code in CODES:
-        for row in gate_rows(args.home, embedder, asked[code], candidate):
-            print(f"LANGGATE {code} " + json.dumps(row, ensure_ascii=False), flush=True)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "languages.md").write_text("\n".join(lines) + "\n", "utf-8")
     print("\n".join(lines))

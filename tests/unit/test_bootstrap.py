@@ -72,3 +72,23 @@ def test_only_the_english_local_model_counts_as_english_only(tmp_path: Path) -> 
     finally:
         english.close()
         many.close()
+
+
+def test_the_not_found_reranker_matches_the_search_language(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    from postloom.adapters.llm.local_embeddings import MULTILINGUAL_LOCAL_MODEL
+    from postloom.adapters.llm.local_reranker import DEFAULT_RERANKER, MULTILINGUAL_RERANKER
+
+    def reranker_for(settings: Settings) -> str | None:
+        with build_container(settings) as c:
+            return c.reranker.name if c.reranker else None
+
+    english = Settings(home=tmp_path / "en", embeddings="local")
+    many = replace(
+        Settings(home=tmp_path / "many", embeddings="local"),
+        local_embedding_model=MULTILINGUAL_LOCAL_MODEL,
+    )
+    assert reranker_for(english) == f"local:{DEFAULT_RERANKER}"
+    assert reranker_for(many) == f"local:{MULTILINGUAL_RERANKER}"
+    assert reranker_for(replace(many, reranking=False)) is None
