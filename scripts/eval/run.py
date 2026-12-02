@@ -27,7 +27,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from postloom.adapters.llm.local_answer_checker import LocalAnswerChecker
 from postloom.adapters.llm.local_reranker import LocalReranker
 from postloom.application.ports.embeddings import EmbeddingProvider
 from postloom.application.ports.reranker import Reranker
@@ -89,20 +88,13 @@ class Result:
         return None
 
 
-ANSWER_CHECKED = 5
-"""How many of the reranker's best passages the answer check reads."""
-
-
 class GateRecorder:
     """Wraps a reranker: lets every question through to selection, and records the best
     score and passage it saw, so any "not found" threshold can be scored afterwards."""
 
-    def __init__(self, inner: Reranker, checker: LocalAnswerChecker | None = None) -> None:
+    def __init__(self, inner: Reranker) -> None:
         self._inner = inner
-        self._checker = checker
         self.top: tuple[float, str] | None = None
-        self.answer: tuple[float, str] | None = None
-        """The answer check's best margin over the reranker's top passages, and where."""
 
     @property
     def name(self) -> str:
@@ -117,12 +109,6 @@ class GateRecorder:
         if scores:
             best = max(range(len(scores)), key=scores.__getitem__)
             self.top = (scores[best], passages[best])
-            if self._checker is not None:
-                order = sorted(range(len(scores)), key=scores.__getitem__, reverse=True)
-                top = [passages[i] for i in order[:ANSWER_CHECKED]]
-                margins = self._checker.margins(query, top)
-                at = max(range(len(margins)), key=margins.__getitem__)
-                self.answer = (margins[at], top[at])
         return scores
 
 
@@ -131,18 +117,16 @@ def gate_rows(
     embedder: EmbeddingProvider,
     asked: list[Question],
     reranker: Reranker,
-    checker: LocalAnswerChecker | None = None,
 ) -> list[dict[str, object]]:
     """For each question: what would be given if the gate let it through, and the best
-    reranker score and passage (the gate's evidence), and the answer check's."""
-    recorder = GateRecorder(reranker, checker)
+    reranker score and passage (the gate's evidence)."""
+    recorder = GateRecorder(reranker)
     rows: list[dict[str, object]] = []
     settings = replace(Settings.load(home), reranking=True)
     with build_container(settings, embedder=embedder, chat=FakeChat(), reranker=recorder) as c:
         ask = c.ask_question()
         for q in asked:
             recorder.top = None
-            recorder.answer = None
             given: list[str] = []
             for source in ask.sources(q.text):
                 if source.article_id is not None and source.article_id not in given:
@@ -156,8 +140,6 @@ def gate_rows(
                     "given": given,
                     "top_score": score,
                     "top_passage": passage[:160],
-                    "answer_margin": recorder.answer[0] if recorder.answer else None,
-                    "answer_passage": recorder.answer[1][:160] if recorder.answer else "",
                 }
             )
     return rows
@@ -363,12 +345,8 @@ def main() -> None:
     if args.embedder == "local":
         reranker = deciders["local reranker"]
         assert reranker is not None
-        checker = LocalAnswerChecker(args.models)
-        for row in gate_rows(args.home, embedder, asked, reranker, checker):
+        for row in gate_rows(args.home, embedder, asked, reranker):
             print("GATE " + json.dumps(row, ensure_ascii=False))
-        print(f"ANSWER-CHECKER sha256 {checker.sha256}")
-        for row in gate_rows(args.home, embedder, held, reranker, checker):
-            print("HELDGATE " + json.dumps(row, ensure_ascii=False))
     if comparison:
         sections.insert(
             0,
