@@ -1,0 +1,317 @@
+# Held-out round 3: SEALED. Written by a separate writer (an AI model) from the library
+# alone, on 2026-12-02, before any change for the accuracy work was chosen. Scored once,
+# when that work is final; never used to choose a setting.
+
+# Held-out questions, writer D
+
+# ---------- fact ----------
+
+[[question]]
+text = "what cosine cutoff did we end up using for semantic cache hits?"
+answers = ["A01"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "What hit rate did the cache settle at once we folded the support macros in?"
+answers = ["P21"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "how long do we keep a cached answer around if it mentions prices or stock levels"
+answers = ["A21"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "How many times did we wipe the whole cache in spring because the prompt template changed?"
+answers = ["A11"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "How often did the model judge agree with our two human reviewers?"
+answers = ["A02"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "When we trimmed the agent's toolset, how many tools did we start and end with, and what did that do to task success?"
+answers = ["A03"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "what's the cap on tool calls per agent run?"
+answers = ["P23"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "How much better was BM25 plus embeddings with rank fusion than embeddings on their own at putting the right document first?"
+answers = ["A04"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "how many milliseconds did the cross-encoder reranker add"
+answers = ["A14", "A24"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "Which learning rate was stable for fine-tuning after the first one overfit?"
+answers = ["P65"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "What were we paying per month to run the 8B model on our own GPUs, and at what utilisation?"
+answers = ["A07"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "Below roughly what daily token volume did I say the hosted API beats running our own GPUs?"
+answers = ["P67"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "how accurate was the vision-language model on invoice totals vs the old OCR setup"
+answers = ["A09"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "How many of our alerts did we end up deleting after nobody acted on them for a quarter?"
+answers = ["P68"]
+kind = "fact"
+writer = "D"
+
+[[question]]
+text = "how much more expensive in tokens is the same support answer in German and in Polish compared to English?"
+answers = ["A10"]
+kind = "fact"
+writer = "D"
+
+# ---------- comment ----------
+
+[[question]]
+text = "What did Lena say happened to her cache threshold with German and Polish queries?"
+answers = ["A01"]
+kind = "comment"
+writer = "D"
+
+[[question]]
+text = "Who told me they include the user's plan tier in the cache key, and why?"
+answers = ["P11"]
+kind = "comment"
+writer = "D"
+
+[[question]]
+text = "what did Hana find in her thesis about judge agreement on questions with numbers"
+answers = ["P12"]
+kind = "comment"
+writer = "D"
+
+[[question]]
+text = "Somebody from Copperline Labs described using several judge models and only trusting majority verdicts - which post was that on?"
+answers = ["P32"]
+kind = "comment"
+writer = "D"
+
+[[question]]
+text = "What's the canary token trick Priya mentioned?"
+answers = ["P36"]
+kind = "comment"
+writer = "D"
+
+[[question]]
+text = "How much of a speedup did Nora get from speculative decoding?"
+answers = ["P37"]
+kind = "comment"
+writer = "D"
+
+[[question]]
+text = "who said they switched caching off completely for health questions"
+answers = ["P51"]
+kind = "comment"
+writer = "D"
+
+[[question]]
+text = "Marco said caching reranker scores cut their p95 latency - from what to what?"
+answers = ["P54"]
+kind = "comment"
+writer = "D"
+
+[[question]]
+text = "Did Samir say where his break-even point for self-hosting was once on-call time was counted?"
+answers = ["P57"]
+kind = "comment"
+writer = "D"
+
+# ---------- when ----------
+
+[[question]]
+text = "what did I post about caching in April 2026?"
+answers = ["A11", "P31"]
+kind = "when"
+writer = "D"
+
+[[question]]
+text = "What did I write on fine-tuning during May 2026?"
+answers = ["P35", "A15"]
+kind = "when"
+writer = "D"
+
+[[question]]
+text = "Did I put out anything about OCR or document vision in July 2026?"
+answers = ["P49", "A19"]
+kind = "when"
+writer = "D"
+
+# ---------- broad ----------
+
+[[question]]
+text = "What have people told me about Quillbase in the comments?"
+answers = ["P14", "P17", "P31"]
+kind = "broad"
+writer = "D"
+
+[[question]]
+text = "what has come up about Fernway Retail across my posts"
+answers = ["P16", "P19", "P33"]
+kind = "broad"
+writer = "D"
+
+[[question]]
+text = "What have people said about routing model-drafted emails through an outbox for a person to send?"
+answers = ["A06", "A16", "A26", "P06", "P16", "P36", "P46", "P66"]
+kind = "broad"
+writer = "D"
+
+# ---------- absent ----------
+
+[[question]]
+text = "Which reranker model are we actually running in production?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "what embedding model did we pick for multilingual search"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "Which serving framework do we use for the self-hosted model?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "what tool do we use to trace agent runs"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "Which base model did we start the LoRA fine-tune from?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "Where did I publish the grading rubric for the judge model?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "What extraction accuracy are we getting on receipts?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "how much was the hosted vector database costing us per month before we dropped it"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "How many people were on the red team during red team week?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "What's our p99 latency for the chat assistant?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "did I ever give a cache hit rate just for German queries?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "How much does the A100 training cluster cost us a month?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "how long did the payment-lookup retry loop run before someone killed it"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "How much did Marco's bug bounty pay for the white-text injection?"
+answers = []
+kind = "absent"
+writer = "D"
+
+# ---------- off-topic ----------
+
+[[question]]
+text = "How often should I feed a sourdough starter kept in the fridge?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "who won the Champions League final last season"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "Can I deduct my home office on my taxes if I only work from home two days a week?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "best time of year to repot a monstera?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "What are some good multi-day hikes in the Dolomites?"
+answers = []
+kind = "absent"
+writer = "D"
+
+[[question]]
+text = "how do I get red wine out of a wool carpet"
+answers = []
+kind = "absent"
+writer = "D"
