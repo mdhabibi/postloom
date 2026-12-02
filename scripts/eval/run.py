@@ -37,7 +37,7 @@ from postloom.bootstrap import Container, build_container
 from postloom.domain.text import plain_letters
 from postloom.settings import STRICTNESS, Settings, Strictness
 from scripts.eval import heldout
-from scripts.eval.library import Question, build_library, questions
+from scripts.eval.library import Question, build_library, people_questions, questions
 from tests.fakes import FakeChat, FakeEmbedder
 
 KINDS = {
@@ -46,6 +46,8 @@ KINDS = {
     "when": "A subject in one month",
     "broad": "A subject across all comments",
     "absent": "Not in the library",
+    "person": "What a person said",
+    "org": "What people from an organisation said",
 }
 
 
@@ -300,12 +302,19 @@ def main() -> None:
     parser.add_argument("--models", type=Path, default=Path(".eval/models"))
     parser.add_argument("--out", type=Path, default=Path(".eval"))
     parser.add_argument("--heldout", type=Path, default=heldout.HELDOUT)
+    parser.add_argument(
+        "--unseal",
+        action="store_true",
+        help="Also score the sealed held-out set: only once a release's changes are final.",
+    )
     args = parser.parse_args()
     embedder = embedder_for(args.embedder, args.models)
     started = time.monotonic()
     items = build_library(args.home, embedder)
     asked = questions(items)
     held = heldout.load(items, args.heldout)
+    about_people = people_questions(items)
+    sealed = heldout.load(items, heldout.SEALED) if args.unseal else []
     print(f"Built the library in {time.monotonic() - started:.0f} s.")
     deciders: dict[str, Reranker | None] = {"similarity cut-off": None}
     if args.embedder == "local":
@@ -324,7 +333,15 @@ def main() -> None:
         if held:
             held_results = measure(args.home, embedder, held, reranker, strictness)
             sections.append(report(held_results, f"{embedder.name}, {label}, held-out"))
-            comparison.append(f"| {label} | {_both(results)} | {_both(held_results)} |")
+            row = f"| {label} | {_both(results)} | {_both(held_results)} |"
+            if sealed:
+                sealed_results = measure(args.home, embedder, sealed, reranker, strictness)
+                sections.append(report(sealed_results, f"{embedder.name}, {label}, sealed"))
+                row += f" {_both(sealed_results)} |"
+            comparison.append(row)
+        if strictness == "balanced":
+            people_results = measure(args.home, embedder, about_people, reranker, strictness)
+            sections.append(report(people_results, f"{embedder.name}, {label}, about people"))
         rows = [
             {
                 "kind": r.question.kind,
@@ -360,8 +377,8 @@ def main() -> None:
                     f"# Tuned on vs held out ({len(asked)} and {len(held)} questions)\n",
                     "Answerable found / unanswerable correctly empty. Settings are the shipped "
                     "ones; the held-out questions were never used to choose them.\n",
-                    "| Variant | Benchmark | Held out |",
-                    "|---|---:|---:|",
+                    "| Variant | Benchmark | Held out |" + (" Sealed |" if sealed else ""),
+                    "|---|---:|---:|" + ("---:|" if sealed else ""),
                     *comparison,
                     "",
                 ]
