@@ -68,6 +68,7 @@ def report_view(report: ImportReport) -> Json:
         "articles_added": report.articles_added,
         "articles_updated": report.articles_updated,
         "reposts_without_text": report.reposts_without_text,
+        "drafts": report.drafts,
         "articles_need_a_model": report.articles_need_a_model,
         "not_indexed": report.not_indexed,
         "skipped": [{"title": t, "why": w} for t, w in report.skipped],

@@ -45,10 +45,12 @@ class LinkedInExportReader:
                 "privacy → Get a copy of your data, with Posts and Articles ticked."
             )
         posts, reposts = _posts(shares) if shares is not None else ((), 0)
+        pages = [_page(data) for data in articles]
         return LinkedInExport(
             posts=posts,
-            articles=tuple(a for a in map(_article, articles) if a is not None),
+            articles=tuple(a for page in pages if (a := _article(page)) is not None),
             reposts_without_text=reposts,
+            drafts=sum(1 for page in pages if page.draft and _has_text(page)),
         )
 
 
@@ -126,13 +128,31 @@ def _day(raw: str) -> date | None:
         return None
 
 
-def _article(data: bytes) -> ExportedArticle | None:
+def _page(data: bytes) -> _ArticlePage:
     page = _ArticlePage()
     page.feed(_text(data))
     page.close()
-    title = page.title.strip() or (page.blocks[0] if page.blocks else "")
-    body = [b for b in page.blocks if b != title and not _is_dateline(b)]
-    if not title or not body:
+    return page
+
+
+def _has_text(page: _ArticlePage) -> bool:
+    return bool(_body(page, _title(page)))
+
+
+def _title(page: _ArticlePage) -> str:
+    return page.title.strip() or (page.blocks[0] if page.blocks else "")
+
+
+def _body(page: _ArticlePage, title: str) -> list[str]:
+    return [b for b in page.blocks if b != title and not _is_dateline(b)]
+
+
+def _article(page: _ArticlePage) -> ExportedArticle | None:
+    """A published article, or None for a draft (its page says "Published on ---") or an
+    empty page."""
+    title = _title(page)
+    body = _body(page, title)
+    if page.draft or not title or not body:
         return None
     return ExportedArticle(
         title=title,
@@ -155,6 +175,8 @@ class _ArticlePage(HTMLParser):
         self.url: str | None = None
         self.published: date | None = None
         self.created: date | None = None
+        self.draft = False
+        """LinkedIn writes "Published on ---" for an article that was never published."""
         self.blocks: list[str] = []
         self._in_title = False
         self._skip = 0
@@ -200,6 +222,7 @@ class _ArticlePage(HTMLParser):
         lowered = block.casefold()
         if lowered.startswith("published on"):
             self.published = self.published or _day(block)
+            self.draft = _day(block) is None
         elif lowered.startswith("created on"):
             self.created = self.created or _day(block)
         self.blocks.append(block)

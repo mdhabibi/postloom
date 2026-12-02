@@ -386,14 +386,11 @@ def _import(args: argparse.Namespace, settings: Settings, make_container: Contai
     with make_container(settings) as container:
         importer = container.import_linkedin_export()
         preview = importer.preview(path)
-        print(
-            f"Found {_count(preview.posts, 'post')} and {_count(preview.articles, 'article')}"
-            + (
-                f" ({preview.reposts_without_text} reposts without text are left out)."
-                if preview.reposts_without_text
-                else "."
-            )
-        )
+        print(f"Found {_count(preview.posts, 'post')} and {_count(preview.articles, 'article')}.")
+        if preview.reposts_without_text:
+            print(f"{preview.reposts_without_text} reposts without text of their own are left out.")
+        if preview.drafts:
+            print(f"{_count(preview.drafts, 'unpublished article draft')} left out.")
         if preview.articles_need_a_model:
             print("Articles need a model to read them: connect one in Settings, then import")
             print("again. Posts are imported now.")

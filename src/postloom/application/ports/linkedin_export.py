@@ -38,6 +38,8 @@ class LinkedInExport:
     articles: tuple[ExportedArticle, ...]
     reposts_without_text: int = 0
     """Rows in Shares.csv with no text of their own (plain reposts); not imported."""
+    drafts: int = 0
+    """Articles written but never published; not imported."""
 
 
 class ExportReader(Protocol):
