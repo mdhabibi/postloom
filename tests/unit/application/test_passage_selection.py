@@ -205,3 +205,26 @@ def test_a_comment_asking_the_same_question_is_not_an_answer() -> None:
     passage = "Great post. Which reranker do you use in production? We tried two.\nAny numbers?"
     assert statements(passage) == "Great post. We tried two."
     assert statements("Which reranker do you use?") == ""
+
+
+def test_the_organisation_in_a_headline_is_read() -> None:
+    from postloom.application.use_cases.ask_question import organisation_of
+
+    assert organisation_of("Staff ML Engineer at Northwind Analytics") == "Northwind Analytics"
+    assert organisation_of("Data Scientist, Helios Health") == "Helios Health"
+    assert organisation_of("CTO @ Quillbase | speaker") == "Quillbase"
+    assert organisation_of("Research Engineer, retrieval and ranking") is None
+    assert organisation_of("Software engineer") is None
+    assert organisation_of(None) is None
+
+
+def test_a_question_about_an_organisation_reaches_the_people_who_work_there(
+    tmp_path: Path,
+) -> None:
+    library(tmp_path)  # Jane Example, "Senior ML Engineer at Acme Analytics", comments
+    chat = FakeChat(reply="She asked about thresholds [1].")
+    with open_home(tmp_path, chat=chat, min_similarity=LOOSE) as c:
+        sources = c.ask_question().sources("What did people from Acme Analytics ask me?")
+    kinds = [(s.kind, s.title) for s in sources]
+    assert ("person", "Acme Analytics") in kinds
+    assert any(s.kind == "comments" and s.person_id is not None for s in sources)
