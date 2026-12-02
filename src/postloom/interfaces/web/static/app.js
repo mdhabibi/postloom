@@ -695,7 +695,9 @@ function followImport(box, first, finished) {
   const bar = h("progress", { max: 1, value: 0, "aria-label": "Import progress" });
   const line = h("p", { class: "hint" });
   const head = first.posts !== undefined
-    ? h("p", {}, `Found ${first.posts} posts and ${first.articles} articles` + (first.reposts_without_text ? ` (${first.reposts_without_text} reposts without text are left out).` : "."))
+    ? h("p", {}, `Found ${first.posts} posts and ${first.articles} articles.` + [
+        first.reposts_without_text ? ` ${first.reposts_without_text} reposts without text of their own are left out.` : "",
+        first.drafts ? ` ${first.drafts} unpublished article drafts are left out.` : ""].join(""))
     : null;
   const warn = first.articles_need_a_model ? notice("", "Articles need a model to read them: posts are imported now; connect a model in Settings and import again for the articles.") : null;
   box.replaceChildren(...[head, warn, bar, line].filter(Boolean));

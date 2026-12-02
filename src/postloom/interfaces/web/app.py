@@ -600,6 +600,7 @@ def create_app(
                         "posts": preview.posts,
                         "articles": preview.articles,
                         "reposts_without_text": preview.reposts_without_text,
+                        "drafts": preview.drafts,
                         "articles_need_a_model": preview.articles_need_a_model,
                         **importing.status(),
                     },

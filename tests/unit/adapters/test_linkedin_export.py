@@ -72,3 +72,19 @@ def test_files_that_are_not_an_export_are_refused_clearly(tmp_path: Path) -> Non
         LinkedInExportReader().read(broken)
     with pytest.raises(ApplicationError, match="not found"):
         LinkedInExportReader().read(tmp_path / "missing.zip")
+
+
+def test_unpublished_drafts_are_left_out_and_counted(tmp_path: Path) -> None:
+    draft = article_html(PAGE).replace(
+        '<p class="published">Published on 2026-03-02 09:15</p>',
+        '<p class="published">Published on ---</p>',
+    )
+    empty = article_html(Page("Untitled", ())).replace("2026-03-02 09:15</p><div>", "---</p><div>")
+    folder = tmp_path / "export" / "Articles" / "Articles"
+    folder.mkdir(parents=True)
+    (folder / "published.html").write_text(article_html(PAGE), "utf-8")
+    (folder / "draft.html").write_text(draft, "utf-8")
+    (folder / "empty.html").write_text(empty, "utf-8")
+    export = LinkedInExportReader().read(tmp_path / "export")
+    assert len(export.articles) == 1
+    assert export.drafts == 1  # the empty one isn't worth mentioning

@@ -45,6 +45,7 @@ class ImportReport:
     articles_added: int = 0
     articles_updated: int = 0
     reposts_without_text: int = 0
+    drafts: int = 0
     articles_need_a_model: int = 0
     not_indexed: int = 0
     skipped: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
@@ -61,6 +62,7 @@ class ExportPreview:
     posts: int
     articles: int
     reposts_without_text: int
+    drafts: int
     articles_need_a_model: bool
 
 
@@ -86,12 +88,15 @@ class ImportLinkedInExport:
             posts=len(export.posts) - len(_announcements(export.articles, export.posts)),
             articles=len(export.articles),
             reposts_without_text=export.reposts_without_text,
+            drafts=export.drafts,
             articles_need_a_model=bool(export.articles) and self._ingest_article is None,
         )
 
     def execute(self, path: Path, on_progress: Progress | None = None) -> ImportReport:
         export = self._reader.read(path)
-        report = ImportReport(reposts_without_text=export.reposts_without_text)
+        report = ImportReport(
+            reposts_without_text=export.reposts_without_text, drafts=export.drafts
+        )
         announces = _announcements(export.articles, export.posts)
         articles = list(export.articles) if self._ingest_article is not None else []
         if export.articles and self._ingest_article is None:
