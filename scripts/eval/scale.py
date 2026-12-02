@@ -164,14 +164,9 @@ def measure(
 
 
 VARIANTS: dict[str, dict[str, object]] = {
-    "as in 0.3.1": {},
-    "pool of 100": {"POOL": 100},
-    "reranker's order": {"ORDER_BY_RERANKER": True},
-    "pool 100, rerank 60, reranker's order": {
-        "POOL": 100,
-        "RERANKED": 60,
-        "ORDER_BY_RERANKER": True,
-    },
+    "as shipped (reranker's order)": {},
+    "as in 0.3.1 (fused order)": {"ORDER_BY_RERANKER": False},
+    "pool 100, rerank 60": {"POOL": 100, "RERANKED": 60},
 }
 """Ways of choosing passages, measured at both sizes (one at a time)."""
 

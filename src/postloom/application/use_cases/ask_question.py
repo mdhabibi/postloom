@@ -89,9 +89,10 @@ PERIOD_POOL = 400
 RERANKED = 30
 """Candidates the cross-encoder reads to decide whether anything answers the question."""
 RRF_K = 60
-ORDER_BY_RERANKER = False
-"""Choose passages in the cross-encoder's order rather than the fused one (measured in
-scripts/eval/scale.py)."""
+ORDER_BY_RERANKER = True
+"""Choose passages in the cross-encoder's order rather than the fused one: measured in
+scripts/eval/scale.py, it finds 1 point more at the benchmark's size and 3 more at ten
+times that, at the same speed."""
 EVIDENCE_MARGIN = 0.13
 """How far below the strict similarity cutoff a passage may be and still count as
 evidence, once the question is known to have an answer."""
