@@ -18,8 +18,10 @@ from scripts.eval.library import Item, Question
 HELDOUT = Path(__file__).with_name("heldout.toml")
 SECOND = Path(__file__).with_name("heldout-2.toml")
 """The second held-out set, unsealed and scored once for 0.4.0; now an ordinary test set."""
-SEALED = Path(__file__).with_name("heldout-3.toml")
-"""The third held-out set, scored only when the accuracy work is final (--unseal)."""
+THIRD = Path(__file__).with_name("heldout-3.toml")
+"""The third held-out set, unsealed and scored once for 0.5.0's models; now an ordinary test set."""
+SEALED = Path(__file__).with_name("heldout-4.toml")
+"""The fourth held-out set, scored only when the 0.5.0 work is final (--unseal)."""
 KINDS = ("fact", "comment", "when", "broad", "absent")
 _WORD = re.compile(r"[a-z0-9]+")
 _STOP_WORDS = """a an and are about any did do does for from have how i in is it my of on

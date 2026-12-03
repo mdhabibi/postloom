@@ -110,6 +110,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--shard", default="1/1", help="i/n: ask every n-th question, from i.")
     parser.add_argument("--home", type=Path, default=Path(".eval/answers-home"))
     parser.add_argument("--models", type=Path, default=Path(".eval/models"))
+    parser.add_argument(
+        "--unseal",
+        action="store_true",
+        help="Also ask the sealed held-out set: only once a release's changes are final.",
+    )
     args = parser.parse_args(argv)
 
     embedder = LocalEmbeddings(args.models)
@@ -118,7 +123,14 @@ def main(argv: list[str] | None = None) -> int:
     i, n = (int(part) for part in args.shard.split("/"))
     asked = [q for q in questions(items) if not q.gold or q.text in musts]
     score(args.home, embedder, args.model, asked[i - 1 :: n], "benchmark", musts)
-    for label, path in (("heldout", heldout.HELDOUT), ("heldout-2", heldout.SECOND)):
+    sets = [
+        ("heldout", heldout.HELDOUT),
+        ("heldout-2", heldout.SECOND),
+        ("heldout-3", heldout.THIRD),
+    ]
+    if args.unseal:
+        sets.append(("sealed", heldout.SEALED))
+    for label, path in sets:
         absent = [q for q in heldout.load(items, path) if not q.gold]
         score(args.home, embedder, args.model, absent[i - 1 :: n], label, musts)
     return 0
