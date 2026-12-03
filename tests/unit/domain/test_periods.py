@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from postloom.domain.periods import period_in
+from postloom.domain.periods import period_in, subject_of
 
 TODAY = date(2026, 11, 28)
 
@@ -55,3 +55,36 @@ def test_a_period_names_itself_and_holds_its_days() -> None:
     assert period.label == "March 2026"
     assert date(2026, 3, 31) in period
     assert date(2026, 4, 1) not in period
+
+
+@pytest.mark.parametrize(
+    ("question", "label"),
+    [
+        ("What did I write in October and November 2026?", "October 2026 to November 2026"),
+        ("Over July and August 2026, what did I publish?", "July 2026 to August 2026"),
+        ("what did I post from June to August", "June 2026 to August 2026"),
+    ],
+)
+def test_two_months_are_one_period(question: str, label: str) -> None:
+    found = period_in(question, TODAY)
+    assert found is not None and found.label == label
+
+
+@pytest.mark.parametrize(
+    ("question", "subject"),
+    [
+        ("What did I write on fine-tuning during May 2026?", "fine-tuning"),
+        (
+            "Did I put out anything about OCR or document vision in July 2026?",
+            "OCR or document vision",
+        ),
+        ("Anything from me on monitoring in October 2026?", "monitoring"),
+        ("Over July and August 2026, what did I publish about vision models?", "vision models"),
+        ("What did I say about RAG over the last 3 months?", "RAG"),
+        ("Summarise my posts on agents since March", "agents"),
+        ("What did I write this year about May's caching numbers?", "May's caching numbers"),
+        ("In March 2026", "In March 2026"),  # nothing else to judge: the question itself
+    ],
+)
+def test_the_subject_of_a_question_about_a_period(question: str, subject: str) -> None:
+    assert subject_of(question) == subject
