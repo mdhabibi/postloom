@@ -67,7 +67,7 @@ from postloom.domain.discussion import OWNER, thread_texts
 from postloom.domain.entities import CATEGORY_NAMES, PERSON, Category
 from postloom.domain.graph import EdgeKind, NodeId
 from postloom.domain.people import Person
-from postloom.domain.periods import Period, period_in
+from postloom.domain.periods import Period, period_in, subject_of
 from postloom.domain.text import (
     STOPWORDS,
     mentions,
@@ -114,6 +114,20 @@ NOT_FOUND = (
     "I couldn't find anything about this in your articles, posts or comments. Try "
     "different words, or open a specific article and ask about it there."
 )
+NOT_STATED = "Your library touches on this, but none of it says the answer. The closest: {titles}."
+DETAIL_CHECK = """\
+
+Before answering: does any numbered source above state the answer to this question \
+itself? A source on the same subject that doesn't give the specific detail asked for (the \
+name, number, tool, place or reason) does not count. Reply with only the numbers of the \
+sources that state it, like [2] or [1][3], or with the single word NONE."""
+"""Asked first, for a question about one detail: a model given passages on the subject
+tends to answer from them even when none holds the detail, and the search can't tell
+"about it" from "says it". Asked with the same sources as the answer, so the model's
+cache of the sources serves both calls."""
+OTHER_LANGUAGE_READS = 30
+"""A question in another language than the (usually English) library finds its passage lower
+in the list: the reranker reads more of it (measured: 3 more German answers of 30)."""
 STRICTNESS = ("relaxed", "balanced", "strict")
 """How readily "not found" is said; each reranker has its own bar per level (Reranker.bar)."""
 CUTOFF_SHIFT = {"relaxed": -0.02, "balanced": 0.0, "strict": 0.02}
@@ -256,6 +270,8 @@ class _Found:
     items: list[_Item]
     matching: int
     period: str | None
+    detail: bool = False
+    """A question about one detail, answered from passages: checked before answering."""
 
 
 class AskQuestion:
@@ -307,7 +323,8 @@ class AskQuestion:
             items = found.items
         sources = _fit([Source(n, *item) for n, item in enumerate(items, start=1)])
         reach = _reach(sources, found) if found is not None else None
-        answer = self._answer(question, sources, history, reach)
+        detail = found is not None and found.detail
+        answer = self._answer(question, sources, history, reach, check=detail)
         if found is not None:
             answer = self._remember(question, answer)
         return answer
@@ -335,14 +352,32 @@ class AskQuestion:
         sources: list[Source],
         history: Sequence[ChatMessage],
         reach: Reach | None = None,
+        *,
+        check: bool = False,
     ) -> Answer:
         if not sources:
             return Answer(NOT_FOUND, (), grounded=False)
 
         message = _question_message(question, sources, reach)
-        messages = [*history[-MAX_HISTORY_MESSAGES:], message]
-        text = _without_invalid_citations(self._chat.complete(SYSTEM_PROMPT, messages), sources)
+        earlier = list(history[-MAX_HISTORY_MESSAGES:])
+        if check and not self._states_answer(earlier, message, sources):
+            return Answer(_not_stated(sources), (), grounded=False, reach=reach)
+        text = _without_invalid_citations(
+            self._chat.complete(SYSTEM_PROMPT, [*earlier, message]), sources
+        )
         return Answer(text, _cited(text, sources), grounded=True, reach=reach)
+
+    def _states_answer(
+        self, earlier: list[ChatMessage], message: ChatMessage, sources: Sequence[Source]
+    ) -> bool:
+        """Whether the model finds a source that states the answer. Anything but a clear
+        NONE (a source number, or a reply it can't read) lets the question through."""
+        asked = ChatMessage(Role.USER, message.text + DETAIL_CHECK)
+        reply = self._chat.complete(SYSTEM_PROMPT, [*earlier, asked])
+        valid = {s.number for s in sources}
+        if any(int(n) in valid for n in _CITATION.findall(reply)):
+            return True
+        return not re.search(r"\bNONE\b", reply)
 
     # -- one article ----------------------------------------------------------------
     def _article_items(self, article_id: NodeId) -> list[_Item]:
@@ -455,6 +490,7 @@ class AskQuestion:
     def _library_items(self, question: str, previous: str | None) -> _Found:
         asked = f"{previous} {question}" if previous else question
         items = self._named_items(asked)
+        named = bool(items)
         seen = {(item[0], item[3]) for item in items}
         passages = self._passages(question, previous)
         for hit in passages.hits:
@@ -463,11 +499,18 @@ class AskQuestion:
                 continue
             section = hit.heading or "Introduction"
             items.append((article_id, hit.title, section, hit.text, passage_kind(hit), None))
-        if items or _LIBRARY_QUESTION.search(question):
+        library = bool(_LIBRARY_QUESTION.search(question))
+        # One detail from passages: not about named people or topics, the library as a
+        # whole, a period, or everything said on a subject. Those are answered from many
+        # sources together, and no single one states the answer.
+        detail = bool(passages.hits) and not (
+            named or library or passages.period or _BROAD.search(question)
+        )
+        if items or library:
             overview = self._overview()
             if overview:
                 items.append((None, "Your library", "Overview", overview, "library", None))
-        return _Found(items, passages.matching, passages.period)
+        return _Found(items, passages.matching, passages.period, detail)
 
     def _named_items(self, asked: str) -> list[_Item]:
         """Facts about the people, topics and series the question names."""
@@ -568,7 +611,9 @@ class AskQuestion:
             if c.similarity >= self._evidence_similarity or c.coverage >= KEYWORD_COVERAGE
         ]
         label = period.label if period is not None else None
-        if not evidence or not self._answers(queries[-1], pool):
+        # Asked about a period, the pool is already from it: the reranker judges the subject.
+        judged = subject_of(queries[-1]) if period is not None else queries[-1]
+        if not evidence or not self._answers(judged, pool):
             return _Passages([], 0, label)
         if ORDER_BY_RERANKER and any(c.reranked is not None for c in evidence):
             # The cross-encoder read these with the question: its order first, then the
@@ -641,7 +686,10 @@ class AskQuestion:
         """Whether anything in the pool answers the question. A cross-encoder reads the
         best candidates with the question; without one, the strict cutoff decides."""
         if self._reranker is not None:
-            top = pool[: READ_OVERRIDE or self._reranker.reads]
+            reads = self._reranker.reads
+            if not _english(question):
+                reads = max(reads, OTHER_LANGUAGE_READS)
+            top = pool[: READ_OVERRIDE or reads]
             try:
                 scores = self._reranker.scores(question, [statements(c.text) for c in top])
             except ProviderError:
@@ -750,6 +798,73 @@ def _previous_question(history: Sequence[ChatMessage]) -> str | None:
         if message.role is Role.USER and message.text.strip():
             return message.text.strip()[:500]
     return None
+
+
+_ENGLISH = frozenset(
+    [
+        "the",
+        "a",
+        "what",
+        "which",
+        "who",
+        "whom",
+        "how",
+        "why",
+        "when",
+        "where",
+        "did",
+        "does",
+        "do",
+        "is",
+        "are",
+        "were",
+        "have",
+        "has",
+        "my",
+        "we",
+        "our",
+        "you",
+        "your",
+        "about",
+        "with",
+        "from",
+        "that",
+        "this",
+        "of",
+        "to",
+        "for",
+        "and",
+        "any",
+        "anything",
+        "can",
+        "could",
+        "should",
+        "would",
+        "much",
+        "many",
+        "it",
+        "its",
+        "than",
+        "at",
+        "by",
+        "there",
+    ]
+)
+"""English words that are not also common German, Dutch or French words ("in", "was",
+"an" and "will" are), so a question with one of them reads as English."""
+
+
+def _english(question: str) -> bool:
+    """Whether a question reads as English: Latin letters only, and an English function
+    word. A question of bare terms ("p99 latency?") counts as another language: it is only
+    read a little further."""
+    words = re.findall(r"[^\W\d_]+", question.casefold())
+    return all(w.isascii() for w in words) and any(w in _ENGLISH for w in words)
+
+
+def _not_stated(sources: Sequence[Source]) -> str:
+    titles = list(dict.fromkeys(s.title for s in sources if s.article_id is not None))[:3]
+    return NOT_STATED.format(titles=", ".join(f"\u201c{t}\u201d" for t in titles))
 
 
 def _fit(sources: list[Source]) -> list[Source]:
