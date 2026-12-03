@@ -17,7 +17,9 @@ questions that reached the model after "not found".
   held-out questions without an answer, the search says "not found" 90-95% of the time
   against 65% with the 0.4.0 models (both counting articles and posts only; 85% counting
   the overview too, after the fix below). The price: about 1 GB of models instead of 150 MB
-  (downloaded once) and about 2 seconds more per question.
+  (downloaded once) and about 2 seconds more per question. On a third held-out set, scored
+  once, 93% of answers are found; "not found" for a detail on your subjects that you never
+  wrote down is left to the model (35% from the search alone), which a 7B model handles.
 - An existing library is indexed once with the new search model: the app says so and
   offers **Rebuild now** (or `postloom reindex`).
 
