@@ -148,8 +148,8 @@ Each level is measured on every run:
 
 | | Relaxed | Balanced | Strict |
 |---|---:|---:|---:|
-| Answerable questions: found | 86% | 84% | 80% |
-| Not in the library: correctly "not found" | 79% | 92% | 96% |
+| Answerable questions: found | 86% | 84% | 81% |
+| Not in the library: correctly "not found" | 83% | 92% | 96% |
 | *Without the reranker:* found | 70% | 66% | 39% |
 | *Without the reranker:* correctly "not found" | 75% | 92% | 100% |
 
@@ -215,32 +215,41 @@ specific detail *on* them that you never wrote down. For those, the sources it h
 model are on topic but don't hold the answer, and the model is told to answer only from
 them; how often it then says so is not measured here.
 
-### 0.5.0, and a third set
+### 0.5.0, a third set and a fourth, sealed
 
-0.5.0 was measured the same way, and a third set from a new writer (50 questions: 30 with
-an answer, 20 without, `scripts/eval/heldout-3.toml`) was written before any 0.5.0 change
-and scored once, when the work was final:
+0.5.0 was measured the same way on two more sets, each from a new writer and each 50
+questions (30 with an answer, 20 without). The third (`scripts/eval/heldout-3.toml`) was
+written before any 0.5.0 change; it was looked at during the work, so it is held out
+from tuning but not unseen. The fourth (`scripts/eval/heldout-4.toml`) was sealed: its
+questions were never read, and it was scored once, when 0.5.0 was final (`run.py
+--unseal`):
 
-| Answerable found / correctly "not found", 0.5.0 | Benchmark (144) | Held out (40) | Third set (50) |
-|---|---:|---:|---:|
-| Relaxed | 86% / 79% | 100% / 75% | 97% / 35% |
-| **Balanced** (default) | **84% / 92%** | **100% / 85%** | **93% / 35%** |
-| Strict | 80% / 96% | 90% / 85% | 90% / 40% |
-| *Without the reranker, balanced* | 66% / 92% | 85% / 65% | 93% / 50% |
+| Answerable found / correctly "not found", 0.5.0 | Benchmark (144) | Held out (40) | Third set (50) | Sealed (50) |
+|---|---:|---:|---:|---:|
+| Relaxed | 86% / 83% | 100% / 70% | 100% / 35% | 100% / 30% |
+| **Balanced** (default) | **84% / 92%** | **100% / 85%** | **100% / 35%** | **100% / 35%** |
+| Strict | 81% / 96% | 100% / 85% | 100% / 40% | 100% / 45% |
+| *Without the reranker, balanced* | 66% / 92% | 85% / 65% | 93% / 50% | 90% / 35% |
 
-- **Finding answers holds on new questions:** every detail question in the third set has
-  its source among those given. The two it misses ask for a subject in one month ("What
-  did I write on fine-tuning during May 2026?") and get nothing at all; month questions
-  are the weak kind here (1 of 3).
-- **"Not found" for details you never wrote down is still not decided by the search.** The
-  13 it hands sources to are all of that kind: "Which base model did we start the LoRA
-  fine-tune from?", "What's our p99 latency for the chat assistant?". The sources are on
-  the subject; none holds the detail. Deciding that from the passage alone is what a
-  reranker cannot do, at any bar that keeps answers being found.
-- **The model is the second check, and it works with a 7B model.** On the second set's
-  questions of the same kind, qwen2.5:7b declined 19 of 20 (see *The answers
-  themselves*). So "not found" here is a property of the search and the model together;
-  with a small model it is the weakest part of postloom.
+- **Finding answers holds on unseen questions:** every answerable question in the sealed
+  set has a right source among those given, at every level.
+- **Questions about one month are fixed.** The third set first showed them as the weak
+  kind: "What did I write on fine-tuning during May 2026?" got nothing at all (1 of 3).
+  Two causes: the reranker judged the whole question, date included, against passages
+  that never mention the date, and ranges like "April to May" were read as one month.
+  The reranker now judges only the subject among the period's items, and two-month
+  ranges are read. Month questions are now found in every set: 4 of 4, 3 of 3 and, on
+  the sealed set, 5 of 5.
+- **"Not found" for details you never wrote down is still not decided by the search.**
+  The sources it hands over for those questions are on the subject; none holds the
+  detail ("Which base model did we start the LoRA fine-tune from?"). Deciding that from
+  the passage alone is what a reranker cannot do at any bar that keeps answers being
+  found. The sealed set agrees with the third: 35%.
+- **The model is the second check, and it works with a 7B model.** On the sealed set,
+  qwen2.5:7b ends 18 of the 20 questions without an answer in "not found" or a decline;
+  qwen2.5:3b, 9 (see *The answers themselves*). So "not found" for these questions is a
+  property of the search and the model together; with a small model it is the weakest
+  part of postloom.
 
 ## The answers themselves
 
@@ -253,28 +262,37 @@ number, a name, a company); a question without an answer is right when the searc
 
 | Default settings, 0.5.0 | qwen2.5:3b | qwen2.5:7b |
 |---|---:|---:|
-| Detail questions, benchmark (93): right | 54 (58%) | **61 (66%)** |
-| ... wrong or vague | 27 | 19 |
-| ... model declined | 12 | 13 |
-| Without an answer, benchmark (24): "not found" or declined | 24 | **24** |
-| Without an answer, held out (20) | 19 | **20** |
-| Without an answer, second held-out set (20) | about 13 | **19** |
+| Detail questions, benchmark (93): right | 51 (55%) | **61 (66%)** |
+| ... wrong or vague | 28 | 11 |
+| ... model declined | 14 | 21 |
+| Without an answer: "not found" or declined, benchmark (24) | 23 | **23** |
+| ... held out (20) | 19 | **20** |
+| ... second held-out set (20) | 13 | **19** |
+| ... third set (20) | 10 | **17** |
+| ... sealed set (20), asked once | 9 | **18** |
 
-Answers that decline but still cite a source ("The library does not say which base model
-was used [1]") are counted as declines here; they were read one by one.
+An answer declines when it says the sources don't hold the answer: anywhere in an
+answer that cites nothing, or in its first sentence when it goes on to name the closest
+sources ("The sources don't say which base model was used. [1] and [2] discuss..."). An
+earlier version of the scorer counted the second kind as answered; every answer that
+changed was read, and all were declines. The score is still mechanical and misses a
+few declines worded another way ("No comments on your podcast interviews are mentioned
+in the provided sources" is counted as answered), so read it as a floor.
 
-- **No made-up answers to questions off your subjects.** Every off-topic question, and
-  every unanswerable benchmark question, ends in "not found" or a decline with both models.
-- **The near-topic details are where the model size matters.** The second held-out set
-  asks for details the library circles around but never gives. The search hands over
-  on-topic passages for 11 of its 20 questions; the 7B model then says the library doesn't
-  say in all but one, the 3B model makes up an answer about 7 times. The app's model setup
-  picks the largest model the computer's memory allows (Qwen 3.5 in 4B, 9B or 27B); a
-  larger one is worth the memory. The benchmark uses Qwen 2.5 on CPU.
+- **No made-up answers to questions off your subjects.** Every off-topic question ends
+  in "not found" or a decline with both models.
+- **The near-topic details are where the model size matters.** The later sets ask for
+  details the library circles around but never gives. The search hands over on-topic
+  passages for most of them; the 7B model then says the library doesn't say in 54 of
+  60 across the three sets, the 3B model in 32. The app's model setup picks the largest
+  model the computer's memory allows (Qwen 3.5 in 4B, 9B or 27B); a larger one is worth
+  the memory. The benchmark uses Qwen 2.5 on CPU.
 - **Before the overview fix**, the same 3B run answered about 11 of the 24 unanswerable
   benchmark questions, mostly from the library overview (see *What the benchmark missed*).
 - "Wrong or vague" is a strict, mechanical score: a correct answer in other words, or one
   that gives the fact with a different unit, counts as wrong. It is a floor.
+- Runs vary by a few questions: Ollama on CPU is not fully deterministic, and the same
+  7B configuration has scored 61 to 63 right.
 
 ## At ten times the size
 
@@ -347,6 +365,14 @@ time. The library is English; a library written in German is not measured yet.
   questions worse than the reranker alone: at 75% correct "not found", it found 32% of
   answers; combined with the reranker it lowered "found" without raising "not found".
 - **Removing structural labels from passages** for the reranker (0.3.0): no difference.
+- **Asking the model whether the detail is stated before answering** (0.5.0 draft). A
+  second call asked whether the passages state the requested detail, and declined if
+  not. It cost right answers everywhere: with qwen2.5:7b, 61 → 43 right with the first
+  wording; the best wording (quote the sentence that states it) kept 60 against 63
+  without the check, and raised "not found" on the second and third sets from 17 to 18
+  of 20 each. With qwen2.5:3b every wording lost between 3 and 30 right answers. A 7B
+  model already declines these questions on its own once its declines are counted
+  correctly, and a small one judges its own sources poorly in either step.
 
 ## What it doesn't show yet
 

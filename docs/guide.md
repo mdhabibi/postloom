@@ -116,8 +116,8 @@ sources, so you can open the passage behind each claim:
 - *"What did Jane ask me?"* looks Jane up and reads your conversations with her.
 - *"Which articles are in the caching series?"* and *"How many articles have I written
   about RAG?"* are answered from the graph, not guessed from similar text.
-- *"What did I write about agents in March?"*, *"...last month?"*, *"...since spring?"*
-  answers from what you published then.
+- *"What did I write about agents in March?"*, *"...last month?"*, *"...from April to
+  May?"*, *"...since spring?"* answers from what you published then.
 - *"What have people said about pricing?"* draws on up to 16 posts and articles, one
   passage each, so a broad answer sees more of the conversation.
 - Follow-up questions keep their subject.

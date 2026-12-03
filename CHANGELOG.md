@@ -17,9 +17,12 @@ questions that reached the model after "not found".
   held-out questions without an answer, the search says "not found" 90-95% of the time
   against 65% with the 0.4.0 models (both counting articles and posts only; 85% counting
   the overview too, after the fix below). The price: about 1 GB of models instead of 150 MB
-  (downloaded once) and about 2 seconds more per question. On a third held-out set, scored
-  once, 93% of answers are found; "not found" for a detail on your subjects that you never
-  wrote down is left to the model (35% from the search alone), which a 7B model handles.
+  (downloaded once) and about 2 seconds more per question. On a sealed held-out set,
+  never read and scored once when the release was final, every answerable question finds
+  its source; "not found" for a detail on your subjects that you never wrote down is left
+  to the model (35% from the search alone), and qwen2.5:7b then declines 18 of 20.
+- **Questions in other languages** let the reranker read 30 passages instead of 20 (about
+  a second more): their passage sits lower in the list. German finds 43% → 50%.
 - An existing library is indexed once with the new search model: the app says so and
   offers **Rebuild now** (or `postloom reindex`).
 
@@ -28,8 +31,10 @@ questions that reached the model after "not found".
   reranker, under a second per question, English only, finds fewer answers.
 - A benchmark of the answers themselves, through a local model (`scripts/eval/answers.py`):
   with qwen2.5:7b, 66% of detail questions answered right by a strict key-word score, and
-  63 of 64 questions without an answer end in "not found" or a decline. A model comparison
-  at two library sizes (`scripts/eval/models.py`).
+  97 of 104 questions without an answer, across the benchmark and four held-out sets, end
+  in "not found" or a decline. It counts an answer that declines and then names the
+  closest sources as a decline. A model comparison at two library sizes
+  (`scripts/eval/models.py`).
 
 ### Fixed
 - **"Not found" for questions with *who*, *which*, *post* or *last***: they were given
@@ -38,6 +43,11 @@ questions that reached the model after "not found".
   that way. The overview now comes alone only with counting, listing and ranking
   questions, and the benchmarks count it, so they can't miss this again; the "not found"
   numbers published for 0.3.0 and 0.4.0 were too high because of it.
+- **Questions about one month** ("What did I write on fine-tuning during May 2026?") could
+  find nothing: the reranker judged the date against passages that never mention it, and
+  "April to May" was read as one month. The subject alone is now judged among that
+  period's items, and two-month ranges are read; month questions on the held-out sets
+  are found 12 of 12, from 1 of 3.
 
 ## [0.4.0] - 2026-12-02
 
