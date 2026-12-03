@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv sync --group dev
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .eval/models
           key: eval-models-bge-small-en-v1.5
