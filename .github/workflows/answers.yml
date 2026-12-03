@@ -20,11 +20,11 @@ permissions:
 jobs:
   answers:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     env:
       MODEL: ${{ inputs.model || 'qwen2.5:3b' }}
     steps:
@@ -42,4 +42,4 @@ jobs:
       - name: Ask
         env:
           PYTHONPATH: .
-        run: uv run python scripts/eval/answers.py --model "$MODEL" --shard ${{ matrix.shard }}/8
+        run: uv run python scripts/eval/answers.py --model "$MODEL" --shard ${{ matrix.shard }}/16
