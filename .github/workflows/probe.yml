@@ -1,0 +1,23 @@
+name: Probe
+on:
+  push:
+    branches: [probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: uv sync --group dev
+      - uses: actions/cache@v4
+        with:
+          path: .eval/models
+          key: eval-models-arctic-m3
+      - env:
+          PYTHONPATH: .
+        run: uv run python scripts/eval/probe.py
