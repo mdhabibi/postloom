@@ -305,6 +305,7 @@ def main() -> None:
     items = build_library(args.home, embedder)
     asked = questions(items)
     held = heldout.load(items, args.heldout)
+    third = heldout.load(items, heldout.THIRD)
     about_people = people_questions(items)
     sealed = heldout.load(items, heldout.SEALED) if args.unseal else []
     print(f"Built the library in {time.monotonic() - started:.0f} s.")
@@ -325,7 +326,9 @@ def main() -> None:
         if held:
             held_results = measure(args.home, embedder, held, reranker, strictness)
             sections.append(report(held_results, f"{embedder.name}, {label}, held-out"))
-            row = f"| {label} | {_both(results)} | {_both(held_results)} |"
+            third_results = measure(args.home, embedder, third, reranker, strictness)
+            sections.append(report(third_results, f"{embedder.name}, {label}, third"))
+            row = f"| {label} | {_both(results)} | {_both(held_results)} | {_both(third_results)} |"
             if sealed:
                 sealed_results = measure(args.home, embedder, sealed, reranker, strictness)
                 sections.append(report(sealed_results, f"{embedder.name}, {label}, sealed"))
@@ -362,11 +365,12 @@ def main() -> None:
             0,
             "\n".join(
                 [
-                    f"# Tuned on vs held out ({len(asked)} and {len(held)} questions)\n",
+                    f"# Tuned on vs held out ({len(asked)}, {len(held)} and {len(third)} "
+                    "questions)\n",
                     "Answerable found / unanswerable correctly empty. Settings are the shipped "
                     "ones; the held-out questions were never used to choose them.\n",
-                    "| Variant | Benchmark | Held out |" + (" Sealed |" if sealed else ""),
-                    "|---|---:|---:|" + ("---:|" if sealed else ""),
+                    "| Variant | Benchmark | Held out | Third |" + (" Sealed |" if sealed else ""),
+                    "|---|---:|---:|---:|" + ("---:|" if sealed else ""),
                     *comparison,
                     "",
                 ]

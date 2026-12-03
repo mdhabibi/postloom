@@ -1,0 +1,315 @@
+# Held-out round 4: SEALED. Written by a separate writer (an AI model) from the library
+# alone, on 2026-12-03, before any change for the 0.5.0 follow-up work was chosen. Scored
+# once, when that work is final; never used to choose a setting.
+
+# ---------- fact ----------
+
+[[question]]
+text = "What cosine threshold did we end up using for semantic cache hits after replaying real traffic?"
+answers = ["A01"]
+kind = "fact"
+writer = "E"
+
+[[question]]
+text = "how much did continuous batching improve requests per second on the same gpu"
+answers = ["A07"]
+kind = "fact"
+writer = "E"
+
+[[question]]
+text = "When we trimmed the agent's tool list, how many tools did we go from and to, and what happened to task success?"
+answers = ["A03"]
+kind = "fact"
+writer = "E"
+
+[[question]]
+text = "how long did the LoRA training run take and on what kind of GPU"
+answers = ["A05"]
+kind = "fact"
+writer = "E"
+
+[[question]]
+text = "Of the working prompt injections the red team found, how many came in through retrieved documents?"
+answers = ["A06"]
+kind = "fact"
+writer = "E"
+
+[[question]]
+text = "what's the max number of tool calls we allow per agent run"
+answers = ["P23"]
+kind = "fact"
+writer = "E"
+
+[[question]]
+text = "How much per month did we save by leaving the hosted vector database?"
+answers = ["P24"]
+kind = "fact"
+writer = "E"
+
+[[question]]
+text = "which learning rate overfit in the first epoch and which one turned out stable"
+answers = ["P65"]
+kind = "fact"
+writer = "E"
+
+[[question]]
+text = "By how much did the thumbs-down rate jump when the model version changed without warning?"
+answers = ["A18"]
+kind = "fact"
+writer = "E"
+
+[[question]]
+text = "how often did very short messages get tagged with the wrong language"
+answers = ["A20"]
+kind = "fact"
+writer = "E"
+
+[[question]]
+text = "At what daily token volume does the hosted API stop being cheaper than running our own GPUs?"
+answers = ["P67"]
+kind = "fact"
+writer = "E"
+
+[[question]]
+text = "how many alerts did we throw away after a quarter where nobody acted on them"
+answers = ["P68"]
+kind = "fact"
+writer = "E"
+
+# ---------- comment ----------
+
+[[question]]
+text = "Lena mentioned her cache threshold had to drop for some languages, what number did she give?"
+answers = ["A01"]
+kind = "comment"
+writer = "E"
+
+[[question]]
+text = "what did Samir say they add to the cache key so free users don't get enterprise answers"
+answers = ["P11"]
+kind = "comment"
+writer = "E"
+
+[[question]]
+text = "What trick did Ines Kowal describe for reducing false passes from the judge model?"
+answers = ["A02"]
+kind = "comment"
+writer = "E"
+
+[[question]]
+text = "how many examples did Mira say Helios Health needed for the same fine-tuning result"
+answers = ["A05"]
+kind = "comment"
+writer = "E"
+
+[[question]]
+text = "Aiko said something about refunds at Fernway Retail being faster with an agent. What exactly?"
+answers = ["P33"]
+kind = "comment"
+writer = "E"
+
+[[question]]
+text = "what speedup did Nora Feld report from speculative decoding"
+answers = ["P37"]
+kind = "comment"
+writer = "E"
+
+[[question]]
+text = "Which commenter talked about a bug bounty payout for an injection hidden in white text?"
+answers = ["P56"]
+kind = "comment"
+writer = "E"
+
+[[question]]
+text = "priya's canary token idea for system prompts, where was that"
+answers = ["P36"]
+kind = "comment"
+writer = "E"
+
+[[question]]
+text = "How does Copperline Labs decide whether to trust a judge model's verdict, according to Tomas?"
+answers = ["P32"]
+kind = "comment"
+writer = "E"
+
+# ---------- when ----------
+
+[[question]]
+text = "What did I write about semantic caching between March and May 2026?"
+answers = ["P21", "A11", "P31"]
+kind = "when"
+writer = "E"
+
+[[question]]
+text = "everything I posted on fine-tuning in May 2026"
+answers = ["P35", "A15"]
+kind = "when"
+writer = "E"
+
+[[question]]
+text = "Which of my posts and articles from July to September 2026 were about vision models or reading scanned documents?"
+answers = ["P49", "A19", "P59"]
+kind = "when"
+writer = "E"
+
+[[question]]
+text = "what did i publish about monitoring and alerting in october 2026"
+answers = ["P68", "A28"]
+kind = "when"
+writer = "E"
+
+[[question]]
+text = "List what I wrote on prompt injection and LLM security from December 2025 through February 2026."
+answers = ["P06", "A06", "P16"]
+kind = "when"
+writer = "E"
+
+# ---------- broad ----------
+
+[[question]]
+text = "What have other people told me in comments about how they run caching in their own systems?"
+answers = ["A01", "P11", "P31", "P51"]
+kind = "broad"
+writer = "E"
+
+[[question]]
+text = "where did people bring up scaling GPUs to zero at night"
+answers = ["P07", "P17", "A07", "P37", "A17", "P57", "P67", "P77"]
+kind = "broad"
+writer = "E"
+
+[[question]]
+text = "What has Aiko shared about Fernway Retail across my posts?"
+answers = ["P16", "P19", "P33"]
+kind = "broad"
+writer = "E"
+
+[[question]]
+text = "what experiences have commenters shared about using an LLM as a judge"
+answers = ["A02", "P12", "P32"]
+kind = "broad"
+writer = "E"
+
+# ---------- absent (close) ----------
+
+[[question]]
+text = "Which reranker model did we actually pick, by name?"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "what serving framework do we run the self-hosted model on, vLLM or something else"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "Which base model did we start from for the 3B fine-tune?"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "what's the name of the multilingual embedding model we used"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "Which tracing tool do we use for following a request end to end?"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "where did we publish the red team test cases"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "How many reviewed examples did we add before German support went live?"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "what does the A100 training cluster cost us per month"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "How many dollars did a single LoRA training run cost?"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "what accuracy did we get when extracting totals from receipts"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "How long do we keep the conversations sampled for manual review?"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "what was the agent's task success rate after we added the human approval step"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "Which hosted vector database vendor did we move away from?"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "what is our actual cost per thousand answers in dollars"
+answers = []
+kind = "absent"
+writer = "E"
+
+# ---------- absent (off-topic) ----------
+
+[[question]]
+text = "Did I ever share my sourdough starter routine?"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "what was my finishing time in the marathon"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "Which mechanical keyboard did I recommend?"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "my thoughts on the world cup final"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "What hiking trails in Patagonia did I write about?"
+answers = []
+kind = "absent"
+writer = "E"
+
+[[question]]
+text = "which jazz albums did i say i was listening to"
+answers = []
+kind = "absent"
+writer = "E"

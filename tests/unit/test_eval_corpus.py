@@ -61,6 +61,7 @@ def test_held_out_questions_are_valid_and_not_copied_from_the_benchmark() -> Non
     held = [
         *heldout.load(items),
         *heldout.load(items, heldout.SECOND),
+        *heldout.load(items, heldout.THIRD),
         *heldout.load(items, heldout.SEALED),
     ]
     originals = [q.text for q in questions(items)]
