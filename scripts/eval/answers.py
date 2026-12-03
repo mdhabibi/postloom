@@ -26,6 +26,8 @@ from dataclasses import replace
 from pathlib import Path
 
 from postloom.adapters.llm.local_embeddings import LocalEmbeddings
+from postloom.application.ports.chat import ChatMessage, Role
+from postloom.application.use_cases import ask_question
 from postloom.bootstrap import build_container
 from postloom.settings import Settings
 from scripts.eval import heldout
@@ -58,6 +60,52 @@ def expected(items: list[Item]) -> dict[str, tuple[str, ...]]:
     return out
 
 
+PROBES = {
+    "strict": ask_question.DETAIL_CHECK,
+    "quote": (
+        "\n\nBefore answering: copy the one sentence from the numbered sources above that "
+        'gives the answer, starting with its number, like [2] "...". If none of them gives '
+        "it, reply with only the word NONE."
+    ),
+    "yesno": (
+        "\n\nBefore answering: can this question be answered from the numbered sources "
+        "above? Reply with only YES or NO."
+    ),
+}
+"""With --probe: each way of asking whether a source states the answer, all recorded and
+none applied, so one run compares them (and the reranker's top score) offline."""
+
+
+class _Watch:
+    """The reranker, remembering its best score for the last question it read."""
+
+    def __init__(self, inner: object) -> None:
+        self.inner = inner
+        self.top: float | None = None
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(self.inner, name)
+
+    def scores(self, query: str, passages: object) -> list[float]:
+        found: list[float] = self.inner.scores(query, passages)  # type: ignore[attr-defined]
+        self.top = max(found) if found else None
+        return found
+
+
+def _probe(ask: object, record: dict[str, object]) -> None:
+    chat = ask._chat  # type: ignore[attr-defined]
+
+    def states_answer(earlier: list[ChatMessage], message: ChatMessage, sources: object) -> bool:
+        for name, suffix in PROBES.items():
+            asked = ChatMessage(Role.USER, message.text + suffix)
+            record[name] = chat.complete(ask_question.SYSTEM_PROMPT, [*earlier, asked])[:300]
+        return True
+
+    ask._states_answer = states_answer  # type: ignore[attr-defined]
+    ask._reranker = watch = _Watch(ask._reranker)  # type: ignore[attr-defined]
+    record["_watch"] = watch
+
+
 def declined(text: str) -> bool:
     return "[" not in text and bool(DECLINES.search(text))
 
@@ -69,6 +117,7 @@ def score(
     asked: Iterable[Question],
     label: str,
     musts: dict[str, tuple[str, ...]],
+    probe: bool = False,
 ) -> None:
     settings = replace(
         Settings.load(home),
@@ -78,7 +127,14 @@ def score(
     )
     with build_container(settings, embedder=embedder) as c:
         ask = c.ask_question()
+        record: dict[str, object] = {}
+        if probe:
+            _probe(ask, record)
         for q in asked:
+            if probe:
+                for name in PROBES:
+                    record.pop(name, None)
+                record["_watch"].top = None  # type: ignore[attr-defined]
             answer = ask.execute(q.text)
             row: dict[str, object] = {"set": label, "kind": q.kind, "question": q.text}
             if not q.gold:
@@ -101,6 +157,9 @@ def score(
             else:
                 continue
             row["answer"] = answer.text[:300]
+            if probe:
+                row["top"] = record["_watch"].top  # type: ignore[attr-defined]
+                row["checks"] = {name: record.get(name) for name in PROBES}
             print("ANSWER " + json.dumps(row, ensure_ascii=False), flush=True)
 
 
@@ -115,6 +174,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Also ask the sealed held-out set: only once a release's changes are final.",
     )
+    parser.add_argument(
+        "--probe",
+        action="store_true",
+        help="Record every way of checking a detail and the reranker's score; apply none.",
+    )
     args = parser.parse_args(argv)
 
     embedder = LocalEmbeddings(args.models)
@@ -122,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
     musts = expected(items)
     i, n = (int(part) for part in args.shard.split("/"))
     asked = [q for q in questions(items) if not q.gold or q.text in musts]
-    score(args.home, embedder, args.model, asked[i - 1 :: n], "benchmark", musts)
+    score(args.home, embedder, args.model, asked[i - 1 :: n], "benchmark", musts, args.probe)
     sets = [
         ("heldout", heldout.HELDOUT),
         ("heldout-2", heldout.SECOND),
@@ -132,7 +196,7 @@ def main(argv: list[str] | None = None) -> int:
         sets.append(("sealed", heldout.SEALED))
     for label, path in sets:
         absent = [q for q in heldout.load(items, path) if not q.gold]
-        score(args.home, embedder, args.model, absent[i - 1 :: n], label, musts)
+        score(args.home, embedder, args.model, absent[i - 1 :: n], label, musts, args.probe)
     return 0
 
 
