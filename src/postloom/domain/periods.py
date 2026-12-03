@@ -155,8 +155,11 @@ def _since(text: str, today: date) -> Period | None:
 
 
 def _between(text: str, today: date) -> Period | None:
+    """ "between March and May", and also "March to May", "July and August 2026",
+    "from June through August"."""
     m = re.search(
-        rf"\bbetween\s+({_MONTH})\.?(?:\s+({_YEAR}))?\s+and\s+({_MONTH})\.?(?:\s+({_YEAR}))?\b",
+        rf"\b({_MONTH})\.?(?:\s+({_YEAR}))?\s*(?:and|to|through|until|till|-|\u2013)\s*"
+        rf"({_MONTH})\.?(?:\s+({_YEAR}))?\b",
         text,
     )
     if not m:
@@ -207,3 +210,38 @@ def _quarter(text: str, today: date) -> Period | None:
     start, _ = _month_span(year, 3 * q - 2)
     _, end = _month_span(year, 3 * q)
     return Period(start, end, f"Q{q} {year}")
+
+
+_RELATIVE_WORDS = (
+    r"(?:the\s+)?(?:last|past|previous|this)\s+(?:\d+\s+|few\s+|couple\s+of\s+|"
+    r"(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+)?"
+    r"(?:day|week|month|quarter|year)s?|today|yesterday|q[1-4]"
+)
+_DATES = re.compile(
+    rf"\(?\b(?:(?:back\s+)?(?:in|during|from|of|for|over|since|after|between|throughout)\s+)?"
+    rf"(?:(?:the\s+)?(?:{_MONTH}|spring|summer|autumn|fall|winter)\.?(?!'s)|{_YEAR}|{_RELATIVE_WORDS})"
+    rf"(?:\s*(?:,|and|to|through|until|till|-|\u2013|of)?\s*"
+    rf"(?:{_MONTH}|spring|summer|autumn|fall|winter|{_YEAR})\.?)*\b\)?",
+    re.IGNORECASE,
+)
+_ASKS_ABOUT = re.compile(
+    r"\b(?:write|wrote|written|post|posted|publish|published|put\s+out|share|shared|say|said|"
+    r"cover|covered|talk|talked|anything|something|me|posts|articles|pieces|writing)\b"
+    r"(?:\s+(?:anything|something|much))?"
+    r"\s+(?:about|on|regarding|around)\s+(.+)",
+    re.IGNORECASE,
+)
+
+
+def subject_of(question: str) -> str:
+    """What a question about a period asks about, without the period or the way it asks:
+    "What did I write on fine-tuning during May 2026?" is about "fine-tuning". Asked of
+    passages already from that period, a reranker judges the subject, which the wording
+    around it ("what did I write ... in May") only blurs. The question itself when no
+    subject can be told apart."""
+    plain = " ".join(_DATES.sub(" ", question).split())
+    m = _ASKS_ABOUT.search(plain)
+    subject = m.group(1) if m else plain
+    subject = re.sub(r"^[\s,;:]+|[\s,;:?.!]+$", "", subject)
+    subject = re.sub(r"\s+(?:and|to|in|on|of|from)$", "", subject, flags=re.IGNORECASE)
+    return subject if len(subject) > 1 else question
