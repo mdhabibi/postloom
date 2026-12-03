@@ -7,8 +7,12 @@ data is stored; postloom upgrades your data folder itself when it starts.
 
 ## [Unreleased]
 
-Accuracy first: larger local models where they measurably find more, and a fix for
-questions that reached the model after "not found".
+## [0.5.0] - 2026-12-03
+
+Accuracy first: larger local models where they measurably find more, fixes for
+questions that reached the model after "not found" and for questions about one month,
+and a sealed held-out set scored once at the end. All the numbers are on the
+[benchmark page](https://github.com/mdhabibi/postloom/blob/main/docs/benchmark.md).
 
 ### Changed
 - **Better local models by default**: `snowflake-arctic-embed-m` for search and
@@ -212,7 +216,8 @@ The first public release.
 - Runs only on your computer and listens only on 127.0.0.1. API keys stay in your data
   folder and are never sent to the browser. No account, no telemetry.
 
-[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/mdhabibi/postloom/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mdhabibi/postloom/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/mdhabibi/postloom/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/mdhabibi/postloom/compare/v0.2.0...v0.3.0
