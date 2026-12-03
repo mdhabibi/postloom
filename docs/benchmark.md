@@ -327,12 +327,15 @@ headline numbers above stay comparable between releases.
 |---|---:|---:|---:|
 | 0.3.1: similarity cut-off | 80% / 0% | 53% / 0% | 60% / 0% |
 | 0.4.0: multilingual reranker, reading 30 | 77% / 90% | 53% / 100% | 63% / 100% |
-| **0.5.0: the same reranker, reading 20** | **77% / 90%** | **43% / 90%** | **63% / 100%** |
+| 0.5.0 draft: the same reranker, reading 20 | 77% / 90% | 43% / 90% | 63% / 100% |
+| **0.5.0: reading 20 in English, 30 in other languages** | **77% / 100%** | **50% / 100%** | **60% / 100%** |
 
 With multilingual search, postloom never said "not found" before. 0.4.0 uses
 `bge-reranker-v2-m3` (Apache-2.0, 8-bit, ~570 MB, about 2 s per question on a laptop) to
-decide it, with its bar chosen on the English versions. 0.5.0 reads 20 passages instead
-of 30 to keep it near 3 seconds; three German questions lose their answer to that. Finding answers across languages
+decide it, with its bar chosen on the English versions. 0.5.0 reads 20 passages to keep
+an English question near 3 seconds; a question in another language finds its passage
+lower in the list, so it reads 30 (about a second more). That gives two German answers
+back and loses one Persian one. Finding answers across languages
 is the weaker part: a German or Persian question finds its English passage about half the
 time. The library is English; a library written in German is not measured yet.
 
