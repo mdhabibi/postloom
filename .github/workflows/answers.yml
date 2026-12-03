@@ -13,10 +13,6 @@ on:
         description: "Also ask the sealed held-out set (once, when a release is final)"
         type: boolean
         default: false
-      probe:
-        description: "Record each way of checking a detail; apply none"
-        type: boolean
-        default: false
   push:
     paths:
       - scripts/eval/answers.py
@@ -36,7 +32,6 @@ jobs:
     env:
       MODEL: ${{ inputs.model || 'qwen2.5:3b' }}
       UNSEAL: ${{ inputs.unseal && '--unseal' || '' }}
-      PROBE: ${{ inputs.probe && '--probe' || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -52,4 +47,4 @@ jobs:
       - name: Ask
         env:
           PYTHONPATH: .
-        run: uv run python scripts/eval/answers.py --model "$MODEL" --shard ${{ matrix.shard }}/16 $UNSEAL $PROBE
+        run: uv run python scripts/eval/answers.py --model "$MODEL" --shard ${{ matrix.shard }}/16 $UNSEAL

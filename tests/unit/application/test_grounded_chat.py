@@ -10,7 +10,7 @@ import pytest
 
 from postloom.application.errors import ApplicationError
 from postloom.application.ports.chat import ChatMessage, Role
-from postloom.application.use_cases.ask_question import DETAIL_CHECK, NOT_FOUND, _english
+from postloom.application.use_cases.ask_question import NOT_FOUND, _english
 from postloom.domain.graph import NodeId
 from tests.fakes import FakeChat, FakeReranker
 from tests.home_support import AGENTS, CACHING, JANE, library, open_home
@@ -209,72 +209,6 @@ def test_a_deleted_persons_words_can_no_longer_be_found(tmp_path: Path) -> None:
         answer = c.ask_question().execute("What did Jane ask about the distance threshold?")
     assert "Jane" not in chat.last_prompt.split("Question:")[0] if chat.calls else True
     assert not any(s.kind == "person" for s in answer.sources)
-
-
-# -- one detail: checked before it is answered ------------------------------------------------
-class ScriptedChat(FakeChat):
-    """Replies in turn: first to the check, then with the answer."""
-
-    def __init__(self, *replies: str) -> None:
-        super().__init__()
-        self.replies = list(replies)
-
-    def complete(self, system: str, messages: Sequence[ChatMessage]) -> str:
-        self.calls.append((system, list(messages)))
-        return self.replies.pop(0)
-
-
-def test_a_detail_no_source_states_is_not_answered(tmp_path: Path) -> None:
-    library(tmp_path)
-    chat = ScriptedChat("NONE")
-    with open_home(tmp_path, chat=chat, min_similarity=STRICT) as c:
-        answer = c.ask_question().execute("Which store, caching41 caching42?")
-    assert not answer.grounded and answer.sources == ()
-    assert answer.text.startswith("Your library touches on this, but none of it says the answer.")
-    assert "\u201cCaching basics\u201d" in answer.text
-    (only,) = chat.calls  # the check; the answer was never asked for
-    assert only[1][-1].text.endswith(DETAIL_CHECK)
-
-
-def test_a_detail_a_source_states_is_answered_from_the_same_sources(tmp_path: Path) -> None:
-    library(tmp_path)
-    chat = ScriptedChat("[1]", "Redis [1].")
-    with open_home(tmp_path, chat=chat, min_similarity=STRICT) as c:
-        answer = c.ask_question().execute("Which store, caching41 caching42?")
-    assert answer.grounded and answer.text == "Redis [1]."
-    check, asked = (call[1][-1].text for call in chat.calls)
-    assert check == asked + DETAIL_CHECK  # same sources, so the model's cache serves both
-
-
-@pytest.mark.parametrize("reply", ["", "I am not sure.", "[1] states it", "NONE of them [2]"])
-def test_a_check_reply_that_isnt_a_clear_none_lets_the_question_through(
-    tmp_path: Path, reply: str
-) -> None:
-    library(tmp_path)
-    chat = ScriptedChat(reply, "Redis [1].")
-    with open_home(tmp_path, chat=chat, min_similarity=STRICT) as c:
-        answer = c.ask_question().execute("Which store, caching41 caching42?")
-    assert answer.grounded and len(chat.calls) == 2
-
-
-@pytest.mark.parametrize(
-    "question",
-    [
-        "What have people said about caching41 caching42?",  # everything on a subject
-        "What did Jane ask me?",  # a named person
-        "How many articles have I written?",  # the library
-    ],
-)
-def test_questions_answered_from_many_sources_are_not_checked(
-    tmp_path: Path, question: str
-) -> None:
-    library(tmp_path)
-    chat = FakeChat(reply="NONE")
-    with open_home(tmp_path, chat=chat, min_similarity=STRICT) as c:
-        answer = c.ask_question().execute(question)
-    assert answer.grounded and answer.text == "NONE"  # the reply was taken as the answer
-    (only,) = chat.calls
-    assert not only[1][-1].text.endswith(DETAIL_CHECK)
 
 
 # -- questions in other languages -------------------------------------------------------------

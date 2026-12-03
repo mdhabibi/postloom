@@ -114,17 +114,6 @@ NOT_FOUND = (
     "I couldn't find anything about this in your articles, posts or comments. Try "
     "different words, or open a specific article and ask about it there."
 )
-NOT_STATED = "Your library touches on this, but none of it says the answer. The closest: {titles}."
-DETAIL_CHECK = """\
-
-Before answering: does any numbered source above state the answer to this question \
-itself? A source on the same subject that doesn't give the specific detail asked for (the \
-name, number, tool, place or reason) does not count. Reply with only the numbers of the \
-sources that state it, like [2] or [1][3], or with the single word NONE."""
-"""Asked first, for a question about one detail: a model given passages on the subject
-tends to answer from them even when none holds the detail, and the search can't tell
-"about it" from "says it". Asked with the same sources as the answer, so the model's
-cache of the sources serves both calls."""
 OTHER_LANGUAGE_READS = 30
 """A question in another language than the (usually English) library finds its passage lower
 in the list: the reranker reads more of it (measured: 3 more German answers of 30)."""
@@ -270,8 +259,6 @@ class _Found:
     items: list[_Item]
     matching: int
     period: str | None
-    detail: bool = False
-    """A question about one detail, answered from passages: checked before answering."""
 
 
 class AskQuestion:
@@ -323,8 +310,7 @@ class AskQuestion:
             items = found.items
         sources = _fit([Source(n, *item) for n, item in enumerate(items, start=1)])
         reach = _reach(sources, found) if found is not None else None
-        detail = found is not None and found.detail
-        answer = self._answer(question, sources, history, reach, check=detail)
+        answer = self._answer(question, sources, history, reach)
         if found is not None:
             answer = self._remember(question, answer)
         return answer
@@ -352,32 +338,14 @@ class AskQuestion:
         sources: list[Source],
         history: Sequence[ChatMessage],
         reach: Reach | None = None,
-        *,
-        check: bool = False,
     ) -> Answer:
         if not sources:
             return Answer(NOT_FOUND, (), grounded=False)
 
         message = _question_message(question, sources, reach)
-        earlier = list(history[-MAX_HISTORY_MESSAGES:])
-        if check and not self._states_answer(earlier, message, sources):
-            return Answer(_not_stated(sources), (), grounded=False, reach=reach)
-        text = _without_invalid_citations(
-            self._chat.complete(SYSTEM_PROMPT, [*earlier, message]), sources
-        )
+        messages = [*history[-MAX_HISTORY_MESSAGES:], message]
+        text = _without_invalid_citations(self._chat.complete(SYSTEM_PROMPT, messages), sources)
         return Answer(text, _cited(text, sources), grounded=True, reach=reach)
-
-    def _states_answer(
-        self, earlier: list[ChatMessage], message: ChatMessage, sources: Sequence[Source]
-    ) -> bool:
-        """Whether the model finds a source that states the answer. Anything but a clear
-        NONE (a source number, or a reply it can't read) lets the question through."""
-        asked = ChatMessage(Role.USER, message.text + DETAIL_CHECK)
-        reply = self._chat.complete(SYSTEM_PROMPT, [*earlier, asked])
-        valid = {s.number for s in sources}
-        if any(int(n) in valid for n in _CITATION.findall(reply)):
-            return True
-        return not re.search(r"\bNONE\b", reply)
 
     # -- one article ----------------------------------------------------------------
     def _article_items(self, article_id: NodeId) -> list[_Item]:
@@ -490,7 +458,6 @@ class AskQuestion:
     def _library_items(self, question: str, previous: str | None) -> _Found:
         asked = f"{previous} {question}" if previous else question
         items = self._named_items(asked)
-        named = bool(items)
         seen = {(item[0], item[3]) for item in items}
         passages = self._passages(question, previous)
         for hit in passages.hits:
@@ -499,18 +466,11 @@ class AskQuestion:
                 continue
             section = hit.heading or "Introduction"
             items.append((article_id, hit.title, section, hit.text, passage_kind(hit), None))
-        library = bool(_LIBRARY_QUESTION.search(question))
-        # One detail from passages: not about named people or topics, the library as a
-        # whole, a period, or everything said on a subject. Those are answered from many
-        # sources together, and no single one states the answer.
-        detail = bool(passages.hits) and not (
-            named or library or passages.period or _BROAD.search(question)
-        )
-        if items or library:
+        if items or _LIBRARY_QUESTION.search(question):
             overview = self._overview()
             if overview:
                 items.append((None, "Your library", "Overview", overview, "library", None))
-        return _Found(items, passages.matching, passages.period, detail)
+        return _Found(items, passages.matching, passages.period)
 
     def _named_items(self, asked: str) -> list[_Item]:
         """Facts about the people, topics and series the question names."""
@@ -860,11 +820,6 @@ def _english(question: str) -> bool:
     read a little further."""
     words = re.findall(r"[^\W\d_]+", question.casefold())
     return all(w.isascii() for w in words) and any(w in _ENGLISH for w in words)
-
-
-def _not_stated(sources: Sequence[Source]) -> str:
-    titles = list(dict.fromkeys(s.title for s in sources if s.article_id is not None))[:3]
-    return NOT_STATED.format(titles=", ".join(f"\u201c{t}\u201d" for t in titles))
 
 
 def _fit(sources: list[Source]) -> list[Source]:
