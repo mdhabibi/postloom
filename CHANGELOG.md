@@ -24,8 +24,10 @@ questions that reached the model after "not found".
 ### Added
 - **Faster answers with a smaller model** (Settings; `POSTLOOM_LIGHT_RERANKER`): the 0.4.0
   reranker, under a second per question, English only, finds fewer answers.
-- A benchmark of the answers themselves, through a local model (`scripts/eval/answers.py`),
-  and a model comparison at two library sizes (`scripts/eval/models.py`).
+- A benchmark of the answers themselves, through a local model (`scripts/eval/answers.py`):
+  with qwen2.5:7b, 66% of detail questions answered right by a strict key-word score, and
+  63 of 64 questions without an answer end in "not found" or a decline. A model comparison
+  at two library sizes (`scripts/eval/models.py`).
 
 ### Fixed
 - **"Not found" for questions with *who*, *which*, *post* or *last***: they were given

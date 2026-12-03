@@ -215,6 +215,40 @@ specific detail *on* them that you never wrote down. For those, the sources it h
 model are on topic but don't hold the answer, and the model is told to answer only from
 them; how often it then says so is not measured here.
 
+## The answers themselves
+
+Everything above measures the sources handed to the model. `scripts/eval/answers.py` goes
+one step further: it asks a local model through Ollama, as the app does, and scores what
+comes back. A detail question is right when the answer holds the fact's key words (a
+number, a name, a company); a question without an answer is right when the search says
+"not found" or the model declines. It runs on GitHub's 4-core machines without a GPU, in
+16 parts (`.github/workflows/answers.yml`):
+
+| Default settings, 0.5.0 | qwen2.5:3b | qwen2.5:7b |
+|---|---:|---:|
+| Detail questions, benchmark (93): right | 54 (58%) | **61 (66%)** |
+| ... wrong or vague | 27 | 19 |
+| ... model declined | 12 | 13 |
+| Without an answer, benchmark (24): "not found" or declined | 24 | **24** |
+| Without an answer, held out (20) | 19 | **20** |
+| Without an answer, second held-out set (20) | about 13 | **19** |
+
+Answers that decline but still cite a source ("The library does not say which base model
+was used [1]") are counted as declines here; they were read one by one.
+
+- **No made-up answers to questions off your subjects.** Every off-topic question, and
+  every unanswerable benchmark question, ends in "not found" or a decline with both models.
+- **The near-topic details are where the model size matters.** The second held-out set
+  asks for details the library circles around but never gives. The search hands over
+  on-topic passages for 11 of its 20 questions; the 7B model then says the library doesn't
+  say in all but one, the 3B model makes up an answer about 7 times. The app's model setup
+  picks the largest model the computer's memory allows (Qwen 3.5 in 4B, 9B or 27B); a
+  larger one is worth the memory. The benchmark uses Qwen 2.5 on CPU.
+- **Before the overview fix**, the same 3B run answered about 11 of the 24 unanswerable
+  benchmark questions, mostly from the library overview (see *What the benchmark missed*).
+- "Wrong or vague" is a strict, mechanical score: a correct answer in other words, or one
+  that gives the fact with a different unit, counts as wrong. It is a floor.
+
 ## At ten times the size
 
 `scripts/eval/scale.py` builds the one-year library, then adds about 1,100 more articles
@@ -286,9 +320,9 @@ time. The library is English; a library written in German is not measured yet.
 
 ## What it doesn't show yet
 
-- **The answers themselves.** Citations are checked mechanically (a cited passage must
-  have been given; uncited answers are marked), but whether the model's sentences are
-  faithful to the passages is not scored here.
+- **Faithfulness, sentence by sentence.** *The answers themselves* checks that the right
+  fact is in an answer and that no answer is made up where there is none, by key words;
+  whether every sentence of a longer answer is supported by its passages is not scored.
 - **Other languages,** beyond 40 translated questions about an English library (see *In
   other languages*).
 - **Your library.** The benchmark is invented. Its own questions were written by the
