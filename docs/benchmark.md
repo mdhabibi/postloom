@@ -40,16 +40,20 @@ no answer scores when nothing is given at all.
 
 ## Results
 
-With the default English search model (`BAAI/bge-small-en-v1.5`, on your computer):
+With the default local models (since 0.5.0: `snowflake-arctic-embed-m` for search and
+`bge-reranker-v2-m3` to decide "not found", both on your computer):
 
-| | 0.1.0 | 0.2.0 | 0.3.0 | 0.4.0 |
-|---|---:|---:|---:|---:|
-| A detail in one article or post: found | 40% | 65% | 63% | 67% |
-| A detail in one comment: found | 60% | 88% | 82% | 82% |
-| A subject in one month: recall | 0.35 | 1.00 | 1.00 | 1.00 |
-| A subject across all comments: recall | 0.31 | 0.75 | 0.75 | 0.75 |
-| Not in the library: correctly "not found" | 67% | 79% | 96% | 96% |
-| **All answerable questions: found** | **53%** | **78%** | **76%** | **78%** |
+| | 0.1.0 | 0.2.0 | 0.3.0 | 0.4.0 | 0.5.0 |
+|---|---:|---:|---:|---:|---:|
+| A detail in one article or post: found | 40% | 65% | 63% | 67% | 75% |
+| A detail in one comment: found | 60% | 88% | 82% | 82% | 90% |
+| A subject in one month: recall | 0.35 | 1.00 | 1.00 | 1.00 | 1.00 |
+| A subject across all comments: recall | 0.31 | 0.75 | 0.75 | 0.75 | 0.74 |
+| Not in the library: correctly "not found" | 67% | 79% | 96%\* | 96%\* | 92% |
+| **All answerable questions: found** | **53%** | **78%** | **76%** | **78%** | **84%** |
+
+\* Overstated; see *What the benchmark missed* below. From 0.5.0, "not found" counts
+everything the model would be given.
 
 0.3.0 moved the default bar for "not found" (see *Strictness* below): two points fewer
 answerable questions found, for 17 points more correct "not found". 0.4.0 chooses
@@ -79,6 +83,63 @@ What changed, each step measured on this benchmark before it was kept:
 5. **Broad questions** ("what have people said about...") get 16 sources, one per
    article or post, instead of 8.
 
+## 0.5.0: accuracy first
+
+Before 0.5.0, the search model and the reranker were the smallest that worked. Following
+each question through the pipeline (`scripts/eval/stages.py`) showed where answers were
+lost: of 27 answerable questions missed, 19 were a false "not found" (the right passage
+was there and the small reranker scored it too low), and the reranker put the right
+item first only about half the time. So 0.5.0 compared models, with a budget of about 3
+seconds per question and 1 GB of models (`scripts/eval/models.py`, one run per
+configuration at 1x and 10x the size, every "not found" bar scored afterwards; shown at
+each reranker's balanced bar):
+
+| Search model + reranker, passages it reads | Found 1x / 10x | "Not found" 1x / 10x | Held out "not found" | Seconds (CI) |
+|---|---:|---:|---:|---:|
+| bge-small + MiniLM, 30 (0.4.0) | 76% / 62% | 96% / 83% | 65% | 0.7 |
+| Arctic-M + MiniLM, 40 | 80% / 63% | 92% / 79% | 65% | 0.7 |
+| bge-small + m3, 20 | 80% / 65% | 96% / 88% | 95% | 2.9 |
+| bge-base + m3, 40 | 84% / 69% | 92% / 83% | 90% | 12 |
+| Arctic-M + m3, 40 | 87% / 73% | 92% / 88% | 90% | 12 |
+| **Arctic-M + m3, 20 (0.5.0)** | **83% / 71%** | **92% / 88%** | **95%** | **3.0** |
+
+This comparison ran before the fix in *What the benchmark missed*, so its "not found"
+columns count articles and posts only; they compare the models fairly with each other.
+Counted in full, 0.5.0 says "not found" to 85% of the held-out questions (see *Tuned vs
+held out*).
+
+- **The reranker mattered most.** `bge-reranker-v2-m3` is better at telling an answer from
+  a passage on the same subject; on the held-out questions without an answer, "not found"
+  went from 65% to 90-95% with any search model.
+- **The search model mattered at scale.** With ten times the passages, Arctic-M keeps
+  the right one among the first 20 more often: 71% found against 65% for bge-small.
+- **Reading 40 instead of 20** finds 2-4 points more and takes four times as long.
+- Timed on a 4-core CI machine; a recent laptop is faster. The light option, MiniLM
+  reading 40 (Settings: *Faster answers with a smaller model*, English only), takes
+  under a second.
+
+The cost: about 1 GB of models instead of 150 MB, downloaded once, and about 2 s more
+per question. An existing library is indexed once more with the new search model (the
+app offers it: *Rebuild now*).
+
+## What the benchmark missed
+
+Measuring the answers themselves (below) showed that some questions without an answer
+reached the model although the search had said "not found". postloom adds an overview
+of the library (counts, titles, the most active people) to questions about the library
+as a whole, and the rule for those was any question with *who*, *which*, *how much*,
+*post*, *last*: "Who scored in the last World Cup final?" and "Which conference did I
+speak at in Berlin?" got the overview, and with it, an answer. 28 of the 64 questions
+without an answer on the benchmark and the first two held-out sets went that way. The
+benchmark scored articles and posts only, and the overview is neither, so it counted
+those as "not found".
+
+From 0.5.0 the overview comes alone only with counting, listing, ranking, topics, series
+and comments waiting for a reply, and every benchmark counts it as given. The "not
+found" figures for 0.3.0 and 0.4.0 above were measured the old way and are too high; how
+much too high depends on the question's wording, which is why they aren't corrected
+after the fact.
+
 ## Strictness
 
 How sure postloom must be that the library holds an answer is a setting (Settings, or
@@ -87,16 +148,16 @@ Each level is measured on every run:
 
 | | Relaxed | Balanced | Strict |
 |---|---:|---:|---:|
-| Answerable questions: found | 83% | 78% | 77% |
-| Not in the library: correctly "not found" | 75% | 96% | 100% |
-| *Without the reranker (multilingual search):* found | 74% | 71% | 55% |
-| *Without the reranker:* correctly "not found" | 50% | 67% | 88% |
+| Answerable questions: found | 86% | 84% | 80% |
+| Not in the library: correctly "not found" | 79% | 92% | 96% |
+| *Without the reranker:* found | 70% | 66% | 39% |
+| *Without the reranker:* correctly "not found" | 75% | 92% | 100% |
 
-With the reranker, the levels are bars on its score: −8.0, −5.5 and −4.5. The bars were
-recorded for every question at once (`GATE` lines in the run's log): every balanced bar
-from −6.0 to −4.7 says "not found" to 23 of the 24 unanswerable questions, and −5.5
-sits in the middle of that range rather than at an edge. They were still chosen on this
-benchmark, so read them as tuned, not as held-out results.
+The levels are bars on the reranker's score: −5.5, −4.5 and −3.5 for `bge-reranker-v2-m3`
+(−7.0, −6.0 and −5.0 for the light MiniLM). The balanced bar is the one that finds the
+most answers while still saying "not found" to at least 9 in 10 of the benchmark's
+unanswerable questions at its normal size; it was chosen on this benchmark, so read it
+as tuned, not as a held-out result.
 
 The one unanswerable question balanced still answers, *"Did anyone comment on my podcast
 interview?"*, reaches the reranker with a comment thread under an announcement post. Taking
@@ -165,13 +226,17 @@ earlier post belongs in their answer too):
 | Answerable found / correctly "not found" / seconds | 110 items | 1,208 items |
 |---|---:|---:|
 | Choosing passages as in 0.3.1 (fused order) | 74% / 96% / 0.7 | 58% / 83% / 1.0 |
-| **0.4.0: in the reranker's order** | **75% / 96% / 0.7** | **61% / 83% / 1.0** |
+| 0.4.0: in the reranker's order | 75% / 96% / 0.7 | 61% / 83% / 1.0 |
 | Pool of 100, reranker reads 60 | 78% / 96% / 1.2 | 64% / 79% / 1.7 |
+| **0.5.0: Arctic-M and m3, reading 20** | **83% / 92% / 1.8** | **71% / 88% / 2.5** |
+| 0.5.0 models, pool of 100, reading 60 | 89% / 83% / 5.8 | 75% / 83% / 8.0 |
 
-- **Speed and size hold:** about a second per question at 1,200 items, a 29 MB index and
-  under 800 MB of memory with both local models loaded.
+- **Speed and size hold:** 2.5 seconds per question at 1,200 items with the 0.5.0
+  models (a second with the light reranker), a 37 MB index. Memory is the price of the
+  larger models: about 2.5 GB at its peak while indexing, against 800 MB before.
 - **Accuracy doesn't, fully.** Ten times as many look-alike passages crowd the right one
   out: a fifth fewer answers found, and more near-topic questions answered.
+- 0.5.0 closes about half the gap: 71% found at ten times the size, against 61%.
 - 0.4.0 keeps the reranker's order (better at both sizes, same speed). The larger pool
   finds a little more but is slower and says "not found" less, so it isn't the default.
 
@@ -182,10 +247,10 @@ person said ("What did Lena Okafor say about semantic caching?", 97) and what pe
 from an organisation said ("What did people from Helios Health say about fine-tuning?",
 15), which needs their headlines. Every right article or post is wanted:
 
-| Share of the right articles and posts found (recall) / all of them | 0.3.1 | 0.4.0 |
-|---|---:|---:|
-| What a person said | 0.77 / 23% | 0.87 / 38% |
-| What people from an organisation said | 0.66 / 0% | 0.90 / 27% |
+| Share of the right articles and posts found (recall) / all of them | 0.3.1 | 0.4.0 | 0.5.0 |
+|---|---:|---:|---:|
+| What a person said | 0.77 / 23% | 0.87 / 38% | 0.88 / 41% |
+| What people from an organisation said | 0.66 / 0% | 0.90 / 27% | 0.86 / 27% |
 
 0.4.0 reads the organisation in people's headlines ("... at Helios Health", "Data
 Scientist, Helios Health") and follows it to them, ranks a person's conversations by the
@@ -200,11 +265,13 @@ headline numbers above stay comparable between releases.
 | Found / correctly "not found" | English | German | Persian |
 |---|---:|---:|---:|
 | 0.3.1: similarity cut-off | 80% / 0% | 53% / 0% | 60% / 0% |
-| **0.4.0: multilingual reranker** | **77% / 90%** | **53% / 100%** | **63% / 100%** |
+| 0.4.0: multilingual reranker, reading 30 | 77% / 90% | 53% / 100% | 63% / 100% |
+| **0.5.0: the same reranker, reading 20** | **77% / 90%** | **43% / 90%** | **63% / 100%** |
 
 With multilingual search, postloom never said "not found" before. 0.4.0 uses
 `bge-reranker-v2-m3` (Apache-2.0, 8-bit, ~570 MB, about 2 s per question on a laptop) to
-decide it, with its bar chosen on the English versions. Finding answers across languages
+decide it, with its bar chosen on the English versions. 0.5.0 reads 20 passages instead
+of 30 to keep it near 3 seconds; three German questions lose their answer to that. Finding answers across languages
 is the weaker part: a German or Persian question finds its English passage about half the
 time. The library is English; a library written in German is not measured yet.
 

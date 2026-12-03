@@ -7,6 +7,34 @@ data is stored; postloom upgrades your data folder itself when it starts.
 
 ## [Unreleased]
 
+Accuracy first: larger local models where they measurably find more, and a fix for
+questions that reached the model after "not found".
+
+### Changed
+- **Better local models by default**: `snowflake-arctic-embed-m` for search and
+  `bge-reranker-v2-m3` to decide "not found" and order the passages. On the benchmark,
+  answerable questions found 78% → 84%, and 61% → 71% at ten times its size; on the
+  held-out questions without an answer, the search says "not found" 90-95% of the time
+  against 65% with the 0.4.0 models (both counting articles and posts only; 85% counting
+  the overview too, after the fix below). The price: about 1 GB of models instead of 150 MB
+  (downloaded once) and about 2 seconds more per question.
+- An existing library is indexed once with the new search model: the app says so and
+  offers **Rebuild now** (or `postloom reindex`).
+
+### Added
+- **Faster answers with a smaller model** (Settings; `POSTLOOM_LIGHT_RERANKER`): the 0.4.0
+  reranker, under a second per question, English only, finds fewer answers.
+- A benchmark of the answers themselves, through a local model (`scripts/eval/answers.py`),
+  and a model comparison at two library sizes (`scripts/eval/models.py`).
+
+### Fixed
+- **"Not found" for questions with *who*, *which*, *post* or *last***: they were given
+  the library overview even when nothing matched, and the model answered from it ("Who
+  scored in the last World Cup final?"). 28 of 64 test questions without an answer went
+  that way. The overview now comes alone only with counting, listing and ranking
+  questions, and the benchmarks count it, so they can't miss this again; the "not found"
+  numbers published for 0.3.0 and 0.4.0 were too high because of it.
+
 ## [0.4.0] - 2026-12-02
 
 Years of writing in one go, and the benchmark taken further: ten times the size, other
