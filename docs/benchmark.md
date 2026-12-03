@@ -215,6 +215,33 @@ specific detail *on* them that you never wrote down. For those, the sources it h
 model are on topic but don't hold the answer, and the model is told to answer only from
 them; how often it then says so is not measured here.
 
+### 0.5.0, and a third set
+
+0.5.0 was measured the same way, and a third set from a new writer (50 questions: 30 with
+an answer, 20 without, `scripts/eval/heldout-3.toml`) was written before any 0.5.0 change
+and scored once, when the work was final:
+
+| Answerable found / correctly "not found", 0.5.0 | Benchmark (144) | Held out (40) | Third set (50) |
+|---|---:|---:|---:|
+| Relaxed | 86% / 79% | 100% / 75% | 97% / 35% |
+| **Balanced** (default) | **84% / 92%** | **100% / 85%** | **93% / 35%** |
+| Strict | 80% / 96% | 90% / 85% | 90% / 40% |
+| *Without the reranker, balanced* | 66% / 92% | 85% / 65% | 93% / 50% |
+
+- **Finding answers holds on new questions:** every detail question in the third set has
+  its source among those given. The two it misses ask for a subject in one month ("What
+  did I write on fine-tuning during May 2026?") and get nothing at all; month questions
+  are the weak kind here (1 of 3).
+- **"Not found" for details you never wrote down is still not decided by the search.** The
+  13 it hands sources to are all of that kind: "Which base model did we start the LoRA
+  fine-tune from?", "What's our p99 latency for the chat assistant?". The sources are on
+  the subject; none holds the detail. Deciding that from the passage alone is what a
+  reranker cannot do, at any bar that keeps answers being found.
+- **The model is the second check, and it works with a 7B model.** On the second set's
+  questions of the same kind, qwen2.5:7b declined 19 of 20 (see *The answers
+  themselves*). So "not found" here is a property of the search and the model together;
+  with a small model it is the weakest part of postloom.
+
 ## The answers themselves
 
 Everything above measures the sources handed to the model. `scripts/eval/answers.py` goes
