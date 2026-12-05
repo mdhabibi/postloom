@@ -10,7 +10,7 @@ import pytest
 
 from postloom.application.errors import ApplicationError
 from postloom.application.ports.chat import ChatMessage, Role
-from postloom.application.use_cases.ask_question import NOT_FOUND, _english
+from postloom.application.use_cases.ask_question import NOT_FOUND, asked_in_english
 from postloom.domain.graph import NodeId
 from tests.fakes import FakeChat, FakeReranker
 from tests.home_support import AGENTS, CACHING, JANE, library, open_home
@@ -224,7 +224,7 @@ def test_a_deleted_persons_words_can_no_longer_be_found(tmp_path: Path) -> None:
     ],
 )
 def test_questions_in_other_languages_are_recognised(question: str, english: bool) -> None:
-    assert _english(question) is english
+    assert asked_in_english(question) is english
 
 
 @dataclass
