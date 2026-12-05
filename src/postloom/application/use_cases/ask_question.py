@@ -647,7 +647,7 @@ class AskQuestion:
         best candidates with the question; without one, the strict cutoff decides."""
         if self._reranker is not None:
             reads = self._reranker.reads
-            if not _english(question):
+            if not asked_in_english(question):
                 reads = max(reads, OTHER_LANGUAGE_READS)
             top = pool[: READ_OVERRIDE or reads]
             try:
@@ -814,7 +814,7 @@ _ENGLISH = frozenset(
 "an" and "will" are), so a question with one of them reads as English."""
 
 
-def _english(question: str) -> bool:
+def asked_in_english(question: str) -> bool:
     """Whether a question reads as English: Latin letters only, and an English function
     word. A question of bare terms ("p99 latency?") counts as another language: it is only
     read a little further."""
