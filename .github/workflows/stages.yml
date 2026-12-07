@@ -5,6 +5,7 @@ name: Retrieval stages
 on:
   workflow_dispatch:
   push:
+    tags-ignore: ["*"]
     paths:
       - scripts/eval/stages.py
       - .github/workflows/stages.yml

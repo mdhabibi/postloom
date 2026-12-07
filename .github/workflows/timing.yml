@@ -3,6 +3,7 @@ name: Model timing
 on:
   workflow_dispatch:
   push:
+    tags-ignore: ["*"]
     paths:
       - scripts/eval/timing.py
 
