@@ -23,7 +23,10 @@ def export() -> str:
         else:
             parts.append(f"{item.body}\n")
         parts.append("**Comments**\n")
-        parts += [f"- **{m.author_name}**: {m.text}" for m in item.comments]
+        parts += [
+            f"- **{m.author_name}** ({m.author_headline or 'no headline'}): {m.text}"
+            for m in item.comments
+        ]
         parts.append("")
     return "\n".join(parts)
 

@@ -1,0 +1,201 @@
+# Held-out questions through the graph, set F: SEALED. Written by the same separate writer
+# at the same time. Not read; scored once, when the 0.6.0 work is final (--unseal).
+
+[[question]]
+text = "Who comments on my posts about evaluating RAG systems?"
+kind = "people"
+answers = ["Chloe Martin", "Elena Rossi", "Hana Lindqvist", "Ines Kowal", "Priya Raman", "Sofia Lind", "Tomas Arends"]
+writer = "F"
+
+[[question]]
+text = "Give me the names of everyone who responded to my agents-in-production writing."
+kind = "people"
+answers = ["Aiko Brandt", "Chloe Martin", "Daniel Ortiz", "Jonah Pike", "Ken Watanabe", "Lena Okafor", "Ravi Thorne", "Tom Becker"]
+writer = "F"
+
+[[question]]
+text = "Who engaged with what I published on vector search and hybrid retrieval?"
+kind = "people"
+answers = ["Hana Lindqvist", "Liam Novak", "Marco Silva", "Oskar Bremer", "Samir Haddad", "Sofia Lind", "Yusuf Kaya"]
+writer = "F"
+
+[[question]]
+text = "Which readers commented on my fine-tuning and LoRA content?"
+kind = "people"
+answers = ["Amara Diallo", "Elena Rossi", "Jonah Pike", "Ken Watanabe", "Mira Castell", "Nora Feld", "Tomas Arends"]
+writer = "F"
+
+[[question]]
+text = "Who has been discussing my multilingual NLP and tokenizer posts in the comments?"
+kind = "people"
+answers = ["Amara Diallo", "Elena Rossi", "Grace Owusu", "Hana Lindqvist", "Ines Kowal", "Lena Okafor", "Priya Raman"]
+writer = "F"
+
+[[question]]
+text = "Which organisations are behind the people commenting on my RAG evaluation posts?"
+kind = "organisations"
+answers = ["Copperline Labs"]
+writer = "F"
+
+[[question]]
+text = "The folks commenting on my GPU cost and serving posts - which companies are they at?"
+kind = "organisations"
+answers = ["Quillbase"]
+writer = "F"
+
+[[question]]
+text = "What companies do my commenters on prompt injection and LLM security come from?"
+kind = "organisations"
+answers = ["Fernway Retail"]
+writer = "F"
+
+[[question]]
+text = "Which employers do people discussing my multilingual and tokenization writing have?"
+kind = "organisations"
+answers = ["Northwind Analytics"]
+writer = "F"
+
+[[question]]
+text = "Name the organisations of people who commented on my LLM monitoring and alerting posts."
+kind = "organisations"
+answers = ["Helios Health"]
+writer = "F"
+
+[[question]]
+text = "What kinds of my posts does Hana Lindqvist comment on?"
+kind = "subjects"
+answers = [["evaluating RAG", "RAG evaluation", "evaluation", "LLM-as-a-judge"], ["vector search", "hybrid search", "vector database", "reranking"], ["vision", "multimodal", "OCR"], ["multilingual", "tokenization", "tokenizer", "language detection"]]
+wrong = [["caching", "cache"], ["agents", "agent"], ["fine-tuning", "fine-tune", "LoRA"]]
+writer = "F"
+
+[[question]]
+text = "Which themes pull Mira Castell into the comments?"
+kind = "subjects"
+answers = [["caching", "cache"], ["fine-tuning", "fine-tune", "LoRA"], ["monitoring", "observability", "alerts", "dashboards"]]
+wrong = [["evaluating RAG", "RAG evaluation", "evaluation", "LLM-as-a-judge"], ["agents", "agent"], ["vector search", "hybrid search", "vector database", "reranking"]]
+writer = "F"
+
+[[question]]
+text = "What has Tom Becker been commenting on in my writing?"
+kind = "subjects"
+answers = [["agents", "agent"], ["GPU", "inference cost", "serving", "self-hosting"], ["monitoring", "observability", "alerts", "dashboards"]]
+wrong = [["caching", "cache"], ["evaluating RAG", "RAG evaluation", "evaluation", "LLM-as-a-judge"], ["vector search", "hybrid search", "vector database", "reranking"]]
+writer = "F"
+
+[[question]]
+text = "Aiko Brandt shows up now and then. Which of my topics does she comment on?"
+kind = "subjects"
+answers = [["agents", "agent"], ["prompt injection", "security", "red team"], ["vision", "multimodal", "OCR"]]
+wrong = [["caching", "cache"], ["evaluating RAG", "RAG evaluation", "evaluation", "LLM-as-a-judge"], ["vector search", "hybrid search", "vector database", "reranking"]]
+writer = "F"
+
+[[question]]
+text = "Which subjects of mine get comments from Marco Silva?"
+kind = "subjects"
+answers = [["vector search", "hybrid search", "vector database", "reranking"], ["prompt injection", "security", "red team"], ["monitoring", "observability", "alerts", "dashboards"]]
+wrong = [["caching", "cache"], ["evaluating RAG", "RAG evaluation", "evaluation", "LLM-as-a-judge"], ["agents", "agent"]]
+writer = "F"
+
+[[question]]
+text = "Who has commented on both my RAG evaluation writing and my multilingual writing?"
+kind = "people"
+answers = ["Elena Rossi", "Hana Lindqvist", "Ines Kowal", "Priya Raman"]
+writer = "F"
+
+[[question]]
+text = "Which people comment on my vector search posts and also on my monitoring posts?"
+kind = "people"
+answers = ["Liam Novak", "Marco Silva", "Sofia Lind"]
+writer = "F"
+
+[[question]]
+text = "Anyone who shows up on both my LLM security writing and my monitoring writing?"
+kind = "people"
+answers = ["Liam Novak", "Marco Silva", "Priya Raman"]
+writer = "F"
+
+[[question]]
+text = "Who has left comments on my RAG evaluation pieces and on my vision model pieces?"
+kind = "people"
+answers = ["Chloe Martin", "Hana Lindqvist", "Tomas Arends"]
+writer = "F"
+
+[[question]]
+text = "Which commenters follow both my agents writing and my GPU inference cost writing?"
+kind = "people"
+answers = ["Daniel Ortiz", "Jonah Pike", "Tom Becker"]
+writer = "F"
+
+[[question]]
+text = "Who is the most frequent commenter on my multilingual and tokenization writing?"
+kind = "people"
+ranked = true
+answers = ["Hana Lindqvist"]
+writer = "F"
+
+[[question]]
+text = "Who leaves the most comments on my vector search and hybrid retrieval posts?"
+kind = "people"
+ranked = true
+answers = ["Oskar Bremer"]
+writer = "F"
+
+[[question]]
+text = "Is anyone from Northwind Analytics commenting on my multilingual posts?"
+kind = "people"
+answers = ["Lena Okafor"]
+writer = "F"
+
+[[question]]
+text = "Who commented on my RAG evaluation writing in September 2026?"
+kind = "people"
+answers = ["Ines Kowal", "Priya Raman", "Sofia Lind", "Tomas Arends"]
+writer = "F"
+
+[[question]]
+text = "Which people commented on my fine-tuning posts last winter, December 2025 through February 2026?"
+kind = "people"
+answers = ["Elena Rossi", "Jonah Pike", "Mira Castell", "Tomas Arends"]
+writer = "F"
+
+[[question]]
+text = "Who commented on my monitoring posts in January 2026?"
+kind = "people"
+answers = ["Felix Braun", "Ines Kowal", "Marco Silva", "Mira Castell", "Tom Becker"]
+writer = "F"
+
+[[question]]
+text = "Which Copperline Labs people have commented on my vision and multimodal posts?"
+kind = "people"
+answers = ["Tomas Arends"]
+writer = "F"
+
+[[question]]
+text = "Who commented on my GPU serving and inference cost writing this autumn (September to November 2026)?"
+kind = "people"
+answers = ["Daniel Ortiz", "Felix Braun", "Jonah Pike", "Nora Feld", "Samir Haddad", "Tom Becker", "Yusuf Kaya"]
+writer = "F"
+
+[[question]]
+text = "Did anyone from Fernway Retail comment on my caching posts?"
+kind = "none"
+answers = []
+writer = "F"
+
+[[question]]
+text = "Has anyone at Helios Health commented on my vector search writing?"
+kind = "none"
+answers = []
+writer = "F"
+
+[[question]]
+text = "Did Lena Okafor comment on my agents writing in August 2026?"
+kind = "none"
+answers = []
+writer = "F"
+
+[[question]]
+text = "Has anyone from Northwind Analytics commented on my GPU serving and inference cost posts?"
+kind = "none"
+answers = []
+writer = "F"

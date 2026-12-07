@@ -1,0 +1,190 @@
+# Held-out questions through the graph, set E: written by a separate writer (an AI model)
+# from the library alone (export.py), on 2026-12-06, after the first version of the graph
+# answers. Looked at during the 0.6.0 work; never used to choose a setting.
+
+[[question]]
+text = "Who has been leaving comments under the things I wrote about semantic caching?"
+kind = "people"
+answers = ["Daniel Ortiz", "Felix Braun", "Grace Owusu", "Lena Okafor", "Mira Castell", "Oskar Bremer", "Samir Haddad"]
+writer = "E"
+
+[[question]]
+text = "Which people joined the discussion on my prompt injection and LLM security pieces?"
+kind = "people"
+answers = ["Aiko Brandt", "Ken Watanabe", "Liam Novak", "Marco Silva", "Priya Raman", "Ravi Thorne", "Yusuf Kaya"]
+writer = "E"
+
+[[question]]
+text = "List everyone who commented on my multimodal and vision model posts and articles."
+kind = "people"
+answers = ["Aiko Brandt", "Amara Diallo", "Chloe Martin", "Grace Owusu", "Hana Lindqvist", "Nora Feld", "Tomas Arends"]
+writer = "E"
+
+[[question]]
+text = "When I write about GPU serving and what inference costs, who shows up in the comments?"
+kind = "people"
+answers = ["Daniel Ortiz", "Felix Braun", "Jonah Pike", "Nora Feld", "Oskar Bremer", "Samir Haddad", "Tom Becker", "Yusuf Kaya"]
+writer = "E"
+
+[[question]]
+text = "Which companies do the people commenting on my caching posts work for?"
+kind = "organisations"
+answers = ["Helios Health", "Northwind Analytics", "Quillbase"]
+writer = "E"
+
+[[question]]
+text = "My fine-tuning writing: what organisations are the commenters there from?"
+kind = "organisations"
+answers = ["Copperline Labs", "Helios Health"]
+writer = "E"
+
+[[question]]
+text = "Where do the people who react to my vision and OCR posts work?"
+kind = "organisations"
+answers = ["Copperline Labs", "Fernway Retail"]
+writer = "E"
+
+[[question]]
+text = "Which employers show up among the commenters on my AI agents content?"
+kind = "organisations"
+answers = ["Fernway Retail", "Northwind Analytics"]
+writer = "E"
+
+[[question]]
+text = "What topics does Lena Okafor tend to comment on?"
+kind = "subjects"
+answers = [["caching", "cache"], ["agents", "agent"], ["multilingual", "tokenization", "tokenizer", "language detection"]]
+wrong = [["evaluating RAG", "RAG evaluation", "evaluation", "LLM-as-a-judge"], ["vector search", "hybrid search", "vector database", "reranking"], ["fine-tuning", "fine-tune", "LoRA"]]
+writer = "E"
+
+[[question]]
+text = "Which of my subjects get comments from Priya Raman?"
+kind = "subjects"
+answers = [["evaluating RAG", "RAG evaluation", "evaluation", "LLM-as-a-judge"], ["prompt injection", "security", "red team"], ["monitoring", "observability", "alerts", "dashboards"], ["multilingual", "tokenization", "tokenizer", "language detection"]]
+wrong = [["caching", "cache"], ["agents", "agent"], ["vector search", "hybrid search", "vector database", "reranking"]]
+writer = "E"
+
+[[question]]
+text = "Yusuf Kaya comments a lot. Which of my themes does he respond to?"
+kind = "subjects"
+answers = [["vector search", "hybrid search", "vector database", "reranking"], ["prompt injection", "security", "red team"], ["GPU", "inference cost", "serving", "self-hosting"]]
+wrong = [["caching", "cache"], ["evaluating RAG", "RAG evaluation", "evaluation", "LLM-as-a-judge"], ["agents", "agent"]]
+writer = "E"
+
+[[question]]
+text = "What does Nora Feld engage with in my writing?"
+kind = "subjects"
+answers = [["fine-tuning", "fine-tune", "LoRA"], ["GPU", "inference cost", "serving", "self-hosting"], ["vision", "multimodal", "OCR"]]
+wrong = [["caching", "cache"], ["evaluating RAG", "RAG evaluation", "evaluation", "LLM-as-a-judge"], ["agents", "agent"]]
+writer = "E"
+
+[[question]]
+text = "Which areas of my writing has Ravi Thorne commented on?"
+kind = "subjects"
+answers = [["agents", "agent"], ["prompt injection", "security", "red team"]]
+wrong = [["caching", "cache"], ["evaluating RAG", "RAG evaluation", "evaluation", "LLM-as-a-judge"], ["vector search", "hybrid search", "vector database", "reranking"]]
+writer = "E"
+
+[[question]]
+text = "Who commented both on my caching writing and on my GPU serving and inference cost writing?"
+kind = "people"
+answers = ["Daniel Ortiz", "Felix Braun", "Oskar Bremer", "Samir Haddad"]
+writer = "E"
+
+[[question]]
+text = "Is there anyone who comments on my vision model posts and also on my multilingual and tokenization posts?"
+kind = "people"
+answers = ["Amara Diallo", "Grace Owusu", "Hana Lindqvist"]
+writer = "E"
+
+[[question]]
+text = "Which commenters show up on my agents pieces as well as my prompt injection pieces?"
+kind = "people"
+answers = ["Aiko Brandt", "Ken Watanabe", "Ravi Thorne"]
+writer = "E"
+
+[[question]]
+text = "Who has commented on my fine-tuning posts and on my multimodal posts?"
+kind = "people"
+answers = ["Amara Diallo", "Nora Feld", "Tomas Arends"]
+writer = "E"
+
+[[question]]
+text = "Who is my most active commenter on caching?"
+kind = "people"
+ranked = true
+answers = ["Lena Okafor"]
+writer = "E"
+
+[[question]]
+text = "On my vision and multimodal writing, which single person leaves the most comments?"
+kind = "people"
+ranked = true
+answers = ["Amara Diallo"]
+writer = "E"
+
+[[question]]
+text = "Of the people commenting on my agents writing, which ones list a company in their headline?"
+kind = "people"
+answers = ["Aiko Brandt", "Lena Okafor"]
+writer = "E"
+
+[[question]]
+text = "Has anyone from Quillbase commented on what I wrote about GPU serving and inference cost?"
+kind = "people"
+answers = ["Oskar Bremer"]
+writer = "E"
+
+[[question]]
+text = "Who commented on my caching posts and articles this spring (March to May 2026)?"
+kind = "people"
+answers = ["Daniel Ortiz", "Felix Braun", "Grace Owusu", "Lena Okafor", "Mira Castell", "Oskar Bremer"]
+writer = "E"
+
+[[question]]
+text = "Which people commented on my prompt injection and security writing in March 2026?"
+kind = "people"
+answers = ["Ken Watanabe", "Marco Silva", "Priya Raman", "Ravi Thorne"]
+writer = "E"
+
+[[question]]
+text = "Who joined in on my vision model posts over the summer of 2026 (June to August)?"
+kind = "people"
+answers = ["Amara Diallo", "Chloe Martin", "Grace Owusu", "Hana Lindqvist", "Nora Feld", "Tomas Arends"]
+writer = "E"
+
+[[question]]
+text = "Who commented on my AI agents writing in March 2026?"
+kind = "people"
+answers = ["Aiko Brandt", "Daniel Ortiz", "Ken Watanabe", "Lena Okafor", "Ravi Thorne"]
+writer = "E"
+
+[[question]]
+text = "Among the people commenting on my monitoring writing, who is from Helios Health?"
+kind = "people"
+answers = ["Mira Castell"]
+writer = "E"
+
+[[question]]
+text = "Did anyone from Quillbase comment on my fine-tuning posts?"
+kind = "none"
+answers = []
+writer = "E"
+
+[[question]]
+text = "Has anybody at Copperline Labs ever commented on my prompt injection and security pieces?"
+kind = "none"
+answers = []
+writer = "E"
+
+[[question]]
+text = "Did Ravi Thorne ever comment on what I wrote about GPU serving and inference cost?"
+kind = "none"
+answers = []
+writer = "E"
+
+[[question]]
+text = "Has someone from Helios Health commented on my vision and multimodal posts?"
+kind = "none"
+answers = []
+writer = "E"

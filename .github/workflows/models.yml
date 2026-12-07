@@ -5,6 +5,7 @@ name: Model comparison
 on:
   workflow_dispatch:
   push:
+    tags-ignore: ["*"]
     paths:
       - scripts/eval/models.py
       - .github/workflows/models.yml

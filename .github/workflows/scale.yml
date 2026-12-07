@@ -5,6 +5,7 @@ name: Scale benchmark
 on:
   workflow_dispatch:
   push:
+    tags-ignore: ["*"]
     paths:
       - scripts/eval/scale.py
       - .github/workflows/scale.yml

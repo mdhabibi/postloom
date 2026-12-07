@@ -112,6 +112,39 @@ def score(
             print("ANSWER " + json.dumps(row, ensure_ascii=False), flush=True)
 
 
+def score_hops(
+    home: Path, embedder: LocalEmbeddings, model: str, asked: Iterable[object], label: str = "hops"
+) -> None:
+    """Questions through the graph: how many of the answers the model names, and whether it
+    names anyone (or anything) that is not an answer."""
+    from scripts.eval.hops import HopQuestion, mentioned
+
+    settings = replace(
+        Settings.load(home),
+        provider="ollama",
+        models={task: model for task in ("extraction", "comments", "chat", "reply")},
+        reranking=True,
+    )
+    with build_container(settings, embedder=embedder) as c:
+        ask = c.ask_question()
+        for q in asked:
+            assert isinstance(q, HopQuestion)
+            answer = ask.execute(q.text)
+            named = sum(mentioned(a, answer.text) for a in q.answers)
+            wrong = sum(mentioned(w, answer.text) for w in q.wrong)
+            row = {
+                "set": label,
+                "kind": q.kind,
+                "question": q.text,
+                "named": named,
+                "of": len(q.answers),
+                "wrong": wrong,
+                "outcome": "right" if named == len(q.answers) and not wrong else "not right",
+                "answer": answer.text[:600],
+            }
+            print("ANSWER " + json.dumps(row, ensure_ascii=False), flush=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="qwen2.5:3b")
@@ -123,12 +156,30 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Also ask the sealed held-out set: only once a release's changes are final.",
     )
+    parser.add_argument(
+        "--hops", action="store_true", help="Ask the questions through the graph instead."
+    )
+    parser.add_argument(
+        "--no-graph", action="store_true", help="Without the graph answers, as 0.5.0 answered."
+    )
     args = parser.parse_args(argv)
 
     embedder = LocalEmbeddings(args.models)
     items = build_library(args.home, embedder)
     musts = expected(items)
     i, n = (int(part) for part in args.shard.split("/"))
+    if args.no_graph:
+        from postloom.application.use_cases import ask_question
+
+        ask_question.GRAPH_ANSWERS = False
+    if args.hops:
+        from scripts.eval.hops import HELDOUT, SEALED, hop_questions, load_hops
+
+        score_hops(args.home, embedder, args.model, hop_questions(items)[i - 1 :: n])
+        held = [("hops-heldout", HELDOUT)] + ([("hops-sealed", SEALED)] if args.unseal else [])
+        for label, path in held:
+            score_hops(args.home, embedder, args.model, load_hops(path)[i - 1 :: n], label)
+        return 0
     asked = [q for q in questions(items) if not q.gold or q.text in musts]
     score(args.home, embedder, args.model, asked[i - 1 :: n], "benchmark", musts)
     sets = [
