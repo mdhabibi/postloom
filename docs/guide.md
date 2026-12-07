@@ -120,6 +120,15 @@ sources, so you can open the passage behind each claim:
   May?"*, *"...since spring?"* answers from what you published then.
 - *"What have people said about pricing?"* draws on up to 16 posts and articles, one
   passage each, so a broad answer sees more of the conversation.
+- *"Who commented on my fine-tuning posts?"*, *"Which companies do the people commenting
+  on my agent posts work at?"*, *"Who commented on both caching and security?"*, *"Who
+  comments most on my RAG posts?"*, *"Has anyone from Acme commented on my vision
+  posts?"* and *"What does Jane usually comment on?"* are worked out from the graph:
+  postloom finds your articles and posts on the subject, follows them to the people who
+  commented and their organisations, and counts. The answer is a complete list, not a
+  guess from a few threads; its source lists the articles and posts it counted, so you
+  can see what was included. A period works too (*"...on my caching posts this
+  spring?"*).
 - Follow-up questions keep their subject.
 
 Under an answer about the whole library, postloom says how much it read when that
