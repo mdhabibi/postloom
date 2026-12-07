@@ -7,6 +7,33 @@ data is stored; postloom upgrades your data folder itself when it starts.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-07
+
+Questions answered by following the graph: who commented on a subject, where they work,
+who commented on two subjects, who comments most, and what one person comments on.
+Measured on generated questions and on two sets by a separate writer, one of them sealed
+and scored once; all the numbers are on the
+[benchmark page](https://github.com/mdhabibi/postloom/blob/main/docs/benchmark.md).
+
+### Added
+- **Questions through the graph.** *"Who commented on my fine-tuning posts?"*, *"Which
+  companies do the people commenting on my agent posts work at?"*, *"Who commented on both
+  caching and security?"*, *"Who comments most on my RAG posts?"*, *"Has anyone from Acme
+  commented on my vision posts?"*, *"What does Jane usually comment on?"*, also limited to
+  a period. postloom finds the articles and posts on the subject, follows them to the
+  people who commented and their organisations, and counts; the model gets that one
+  list. Answers exactly right with qwen2.5:7b: 8 → 43 of 52 generated questions, 7 → 27
+  of 30 held-out ones, and 11 → 25 of 32 on the sealed set; with qwen2.5:3b, 3 → 43, 8 →
+  24 and 8 → 23. About 2.5 seconds per subject. Ordinary questions are answered as before.
+- Benchmarks of these questions: `scripts/eval/hops.py` (which sources are given, how
+  exact the list is, how a subject finds its articles and posts) and
+  `scripts/eval/answers.py --hops` (the answers, through a model; `--no-graph` answers the
+  way 0.5.0 did).
+
+### Changed
+- Benchmark workflows no longer start when a release tag is pushed.
+- The library export for question writers shows each commenter's headline.
+
 ## [0.5.0] - 2026-12-03
 
 Accuracy first: larger local models where they measurably find more, fixes for
@@ -216,7 +243,8 @@ The first public release.
 - Runs only on your computer and listens only on 127.0.0.1. API keys stay in your data
   folder and are never sent to the browser. No account, no telemetry.
 
-[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/mdhabibi/postloom/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mdhabibi/postloom/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mdhabibi/postloom/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/mdhabibi/postloom/compare/v0.3.0...v0.3.1
