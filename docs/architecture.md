@@ -358,6 +358,20 @@ each kind of question gets the sources that can answer it:
 - **One article**: the whole article, its post and every comment.
 - **One person** (asked on their page): what postloom knows about them and every
   conversation they took part in.
+- **A question through the graph** ("who commented on my fine-tuning posts?", "where do
+  they work?", "who commented on both X and Y?", "who comments most on X?", "what does
+  Jane comment on?"): `domain/hops.hop_in` reads, deterministically and in English, what
+  it asks for (people, organisations or subjects), what it starts from (one or two
+  subjects; people or organisations it names; a period) and whether it wants a ranking.
+  The subject's articles and posts come from a topic or series of that name, else from
+  search: the 400 best passages by meaning and by keyword, the best passage of each of
+  the 40 best articles and posts, and the cross-encoder judging the opening of each
+  (`HOP_PASSAGE_CHARS`, 400) against the subject at its usual bar. From there it is graph
+  traversal: item -> discussion post -> comments -> people (the author excluded) ->
+  organisations from their headlines, counted per person. The model gets that one list,
+  its answer in the first line and the counted items named, and nothing else: threads and
+  the overview would offer it other names to add or prefer. When a subject finds nothing,
+  the question is searched like any other.
 - **The whole library**, most specific evidence first:
   1. *Named things.* People (by full name, or a first name only one person has), topics
      and series named in the question are looked up in the graph. "What did Jane ask?"

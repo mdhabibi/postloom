@@ -63,8 +63,9 @@ https://github.com/user-attachments/assets/8f9abdaf-f185-4b6d-bf04-9fdd1535ca7b
 - **Answers you can check.** Chat answers only from your own articles, posts and comments,
   cites the passage behind every claim, and says "not found" instead of guessing.
 - **Knows your audience.** Every commenter becomes a person in the graph, identified by their
-  LinkedIn profile URL, with every article they've interacted with. Anyone can be removed
-  completely when they ask.
+  LinkedIn profile URL, with every article they've interacted with. Ask "who commented on
+  my fine-tuning posts?" or "where do they work?" and the answer is counted from the graph,
+  not guessed. Anyone can be removed completely when they ask.
 
 ## Install
 

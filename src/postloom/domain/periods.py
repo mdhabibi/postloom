@@ -233,6 +233,12 @@ _ASKS_ABOUT = re.compile(
 )
 
 
+def without_dates(text: str) -> str:
+    """The text with the dates and periods it names taken out: "my caching posts in March
+    2026" -> "my caching posts"."""
+    return " ".join(_DATES.sub(" ", text).split())
+
+
 def subject_of(question: str) -> str:
     """What a question about a period asks about, without the period or the way it asks:
     "What did I write on fine-tuning during May 2026?" is about "fine-tuning". Asked of
