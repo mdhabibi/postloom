@@ -336,6 +336,58 @@ Scientist, Helios Health") and follows it to them, ranks a person's conversation
 rest of the question, and gives up to 12 of them. These questions are scored apart, so the
 headline numbers above stay comparable between releases.
 
+## 0.6.0: questions through the graph
+
+"Who commented on my fine-tuning posts?" is answered by no passage: it starts from a
+subject, goes to the articles and posts about it, then to the people who commented and
+where they work. Before 0.6.0 the model got the closest comment threads and had to find
+and count names across them; it named a third of the people, and invented or dropped
+names on questions like "who commented on both X and Y". 0.6.0 reads such a question,
+finds the subject's articles and posts (the cross-encoder judging the opening of the best
+passage of each of 40), follows the graph from there and gives the model one counted
+list with its answer in the first line (see the architecture page).
+
+Three sets of these questions, scored on the answer through a model: right means every
+expected name and no wrong one.
+
+- **Generated** (`scripts/eval/hops.py`, 52): who commented on a subject, where they work,
+  what a person comments on, who commented on two subjects, who comments most. Answered
+  from the benchmark library's own structure, so exact.
+- **Held out** (`graph-heldout.toml`, 30) and **sealed** (`graph-sealed.toml`, 32), by a
+  separate writer (an AI model) from the library alone, with its own wording and its own
+  reading of which posts belong to a subject; also combinations (people from one
+  organisation on a subject, a subject in a period) and questions whose answer is nobody.
+  The held-out set was looked at during the work: its wording showed where the question
+  reader was too narrow, and it was widened in general, not for those sentences. The
+  sealed set was not read and was scored once, when the work was final.
+
+| Answers exactly right | 0.5.0 · qwen2.5:7b | 0.6.0 · qwen2.5:7b | 0.5.0 · qwen2.5:3b | 0.6.0 · qwen2.5:3b |
+|---|---:|---:|---:|---:|
+| Generated (52) | 8 | **43** | 3 | **43** |
+| Held out (30) | 7 | **27** | 8 | **24** |
+| Sealed (32), scored once | 11 | **25** | 8 | **23** |
+
+("0.5.0" is 0.6.0 with the graph answers turned off, `answers.py --no-graph`, which
+answers these questions the way 0.5.0 did.)
+
+- **Model size matters much less.** The counting is done in the graph, so the model's job
+  is to say the list it was given; qwen2.5:3b gets as many generated questions right as
+  qwen2.5:7b. The model also gets about 1,500 characters instead of about 17,000.
+- **The rest of the errors are in finding a subject's articles and posts**, not in the
+  model. A subject finds 89 of its 110 articles and posts and takes in 3 of others: the
+  posts it misses say little about their subject in their opening ("GPU bills, again."),
+  and lowering the bar to reach them takes in far more wrong ones. A missed post can
+  drop a person; one taken in by mistake can add one.
+- **On the sealed set, the question reader recognised fewer questions:** on several, the
+  model got ordinary passages instead of a list (a few sources rather than one), because
+  their wording was not one the reader knows. It reads English questions with patterns;
+  new ways of asking are where it falls short first.
+- **Ordinary questions are unchanged:** the retrieval benchmark, held-out and
+  questions-about-people numbers are the same as 0.5.0's, to the question.
+- **Cost:** about 2.5 seconds per subject on GitHub's runners (5 when the runners were
+  busy), twice that for two subjects; what a person comments on needs no search and is
+  instant.
+
 ## In other languages
 
 `scripts/eval/languages.py` builds the library with the multilingual search model and asks
@@ -373,6 +425,12 @@ time. The library is English; a library written in German is not measured yet.
   of 20 each. With qwen2.5:3b every wording lost between 3 and 30 right answers. A 7B
   model already declines these questions on its own once its declines are counted
   correctly, and a small one judges its own sources poorly in either step.
+- **Giving the model a graph list together with the usual sources** (0.6.0 draft). With
+  the comment threads and the overview beside it, qwen2.5:7b copied part of the list or
+  added names from the threads: 26 of 52 generated questions right, against 43 with the
+  list alone.
+- **Reading whole passages to judge their subject** (0.6.0 draft): the same articles and
+  posts found, in twice the time, against reading their first 400 characters.
 
 ## What it doesn't show yet
 
