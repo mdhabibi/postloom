@@ -60,7 +60,7 @@ dev = [
     "pyright>=1.1.380",
     "types-pyyaml>=6.0",
     "pre-commit>=3.7",
-    "playwright==1.65.2",
+    "playwright==1.65.3",
     "rdflib>=7.6.0",
     "networkx>=3.6.1",
 ]
