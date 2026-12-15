@@ -50,6 +50,11 @@ from postloom.application.ports.repository import GraphRepository
 from postloom.application.ports.reranker import Reranker
 from postloom.application.ports.search_index import ChunkHit, SearchIndex
 from postloom.application.ports.unanswered import UnansweredLog
+from postloom.application.use_cases.plan_question import (
+    english_version,
+    may_ask_about_people,
+    plan,
+)
 from postloom.application.use_cases.relations import (
     comments_by,
     current_topics,
@@ -88,6 +93,13 @@ POOL = 40
 PERIOD_POOL = 400
 """For a question about a period, enough candidates that its items are all among them."""
 RERANKED = 30
+TRANSLATE_QUESTIONS = True
+"""Search a question asked in another language by its English version (0.7.0): the library
+is searched with English models, and the graph questions are read in English. The answer
+is still written in the language of the question."""
+PLAN_QUESTIONS = True
+"""Let the chat model plan a question about the people who comment when the patterns in
+``domain/hops`` don't recognise its wording (0.7.0)."""
 GRAPH_ANSWERS = True
 """Answer questions through the graph from a counted list (0.6.0). Benchmarks turn it off to
 measure the way 0.5.0 answered them."""
@@ -464,8 +476,13 @@ class AskQuestion:
 
     # -- the whole library ------------------------------------------------------------
     def _library_items(self, question: str, previous: str | None) -> _Found:
+        question = self._in_english(question)
         asked = f"{previous} {question}" if previous else question
-        hop = hop_in(question) if GRAPH_ANSWERS else None
+        hop = None
+        if GRAPH_ANSWERS:
+            hop = hop_in(question)
+            if PLAN_QUESTIONS and _incomplete(hop, question) and may_ask_about_people(question):
+                hop = plan(self._chat, question) or hop
         if hop is not None:
             people = list(self._repository.list_people())
             named = _named_people(asked, people)[:MAX_NAMED]
@@ -490,6 +507,16 @@ class AskQuestion:
             if overview:
                 items.append((None, "Your library", "Overview", overview, "library", None))
         return _Found(items, passages.matching, passages.period)
+
+    def _in_english(self, question: str) -> str:
+        """The question to search with: its English version when it is asked in another
+        language and the model gives one; else the question as asked."""
+        if not TRANSLATE_QUESTIONS or not needs_translation(question):
+            return question
+        english = english_version(self._chat, question)
+        if english is None or needs_translation(english):
+            return question  # nothing usable came back: searched as asked
+        return english
 
     def _named_items(self, asked: str) -> list[_Item]:
         """Facts about the people, topics and series the question names."""
@@ -546,6 +573,15 @@ class AskQuestion:
             ]
         if not hop.subjects and not hop.most:
             return []
+        # A subject is something written about, never a person or organisation in the
+        # library ("from Helios Health" names who, not what): such a "subject" is dropped.
+        names = {p.name.casefold() for p in people}
+        names |= {o.casefold() for p in people if (o := organisation_of(p.headline))}
+        kept = tuple(s for s in hop.subjects if s.casefold() not in names)
+        if kept != hop.subjects:
+            if not kept and not hop.most:
+                return []
+            hop = replace(hop, subjects=kept)
         at = _people_at(asked, people, named)
         staff = {p.id for _, group in at for p in group}
         among = ""
@@ -1109,6 +1145,106 @@ _ENGLISH = frozenset(
 )
 """English words that are not also common German, Dutch or French words ("in", "was",
 "an" and "will" are), so a question with one of them reads as English."""
+
+
+_FOREIGN = frozenset(
+    [
+        "der",
+        "die",
+        "das",
+        "und",
+        "ist",
+        "hat",
+        "haben",
+        "welche",
+        "welcher",
+        "welches",
+        "wer",
+        "wie",
+        "warum",
+        "wann",
+        "wo",
+        "ich",
+        "mein",
+        "meine",
+        "meinen",
+        "meinem",
+        "nicht",
+        "mit",
+        "für",
+        "über",
+        "auf",
+        "zum",
+        "zur",
+        "im",
+        "einen",
+        "eine",
+        "ein",
+        "den",
+        "dem",
+        "des",
+        "sich",
+        "auch",
+        "sind",
+        "wurde",
+        "wurden",
+        "hast",
+        "habe",
+        "gibt",
+        "kommentiert",
+        "qué",
+        "quién",
+        "quiénes",
+        "cuál",
+        "cuáles",
+        "los",
+        "las",
+        "del",
+        "para",
+        "por",
+        "con",
+        "una",
+        "mis",
+        "sobre",
+        "quoi",
+        "qui",
+        "les",
+        "des",
+        "une",
+        "mes",
+        "pour",
+        "avec",
+        "dans",
+        "est",
+        "sur",
+    ]
+)
+"""Function words of German, Spanish and French that English doesn't use."""
+
+
+def _incomplete(hop: Hop | None, question: str) -> bool:
+    """Whether the patterns left the question unread, or read it without what it starts
+    from: no subject for a list of people or organisations, or one subject where it asks
+    for "both". The model plans those; its plan replaces a partial one."""
+    if hop is None:
+        return True
+    if hop.target is Target.SUBJECTS or hop.most:
+        return False
+    if not hop.subjects:
+        return True
+    return len(hop.subjects) < 2 and re.search(r"\bboth\b", question, re.IGNORECASE) is not None
+
+
+def needs_translation(question: str) -> bool:
+    """Clearly another language: letters outside Latin's plain alphabet (Persian, umlauts),
+    or a German, Spanish or French function word and no English one. A few bare terms
+    ("p99 latency?", "random split on time ordered data") stay as asked."""
+    words = re.findall(r"[^\W\d_]+", question.casefold())
+    if len(words) < 3:
+        return False
+    if any(not w.isascii() for w in words):
+        return True
+    return not any(w in _ENGLISH for w in words) and any(w in _FOREIGN for w in words)
 
 
 def asked_in_english(question: str) -> bool:

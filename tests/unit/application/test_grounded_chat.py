@@ -10,8 +10,20 @@ import pytest
 
 from postloom.application.errors import ApplicationError
 from postloom.application.ports.chat import ChatMessage, Role
-from postloom.application.use_cases.ask_question import NOT_FOUND, asked_in_english
+from postloom.application.use_cases.ask_question import (
+    NOT_FOUND,
+    SYSTEM_PROMPT,
+    asked_in_english,
+    needs_translation,
+)
+from postloom.application.use_cases.plan_question import (
+    PLAN_PROMPT,
+    TRANSLATE_PROMPT,
+    english_version,
+    plan,
+)
 from postloom.domain.graph import NodeId
+from postloom.domain.hops import Hop, Target, hop_in
 from tests.fakes import FakeChat, FakeReranker
 from tests.home_support import AGENTS, CACHING, JANE, library, open_home
 
@@ -242,9 +254,11 @@ class ReadsFew(FakeReranker):
 
 
 def test_the_reranker_reads_further_for_a_question_in_another_language(tmp_path: Path) -> None:
+    # With no usable translation (here the model replies with nothing), the question is
+    # searched as asked, and the reranker reads further down the list.
     library(tmp_path)
     reranker = ReadsFew(relevant=("caching41",))
-    with open_home(tmp_path, chat=FakeChat(), reranker=reranker) as c:
+    with open_home(tmp_path, chat=FakeChat(reply=""), reranker=reranker) as c:
         c.ask_question().sources("Which notes mention caching7 to caching41?")
         c.ask_question().sources("Welche Notizen nennen caching7 bis caching41?")
     english, german = reranker.batches
@@ -345,3 +359,105 @@ def test_a_question_about_named_people_counts_only_them(tmp_path: Path) -> None:
     assert "of people at Acme Analytics (Jane Example), Jane Example commented" in (
         corp.sources[0].text
     )
+
+
+# -- the model's two small steps: translating, and planning a question about people -------
+@dataclass
+class Translates(FakeChat):
+    """Gives an English version of a question when asked to translate; answers otherwise."""
+
+    english: str = ""
+
+    def complete(self, system: str, messages: Sequence[ChatMessage]) -> str:
+        self.calls.append((system, list(messages)))
+        return self.english if system == TRANSLATE_PROMPT else self.reply
+
+
+def test_a_question_in_another_language_is_searched_in_english(tmp_path: Path) -> None:
+    library(tmp_path)
+    chat = Translates(english="What do I say about caching41 caching42?", reply="Ja [1].")
+    with open_home(tmp_path, chat=chat, min_similarity=STRICT) as c:
+        answer = c.ask_question().execute("Was schreibe ich über caching41 und caching42?")
+    assert answer.grounded and answer.sources[0].article_id == CACHING
+    system, messages = chat.calls[-1]
+    assert system == SYSTEM_PROMPT
+    assert "Was schreibe ich über caching41" in messages[-1].text  # answered as asked
+
+
+@pytest.mark.parametrize("question", ["random split on time ordered data", "p99 latency?"])
+def test_english_and_bare_terms_are_not_translated(tmp_path: Path, question: str) -> None:
+    library(tmp_path)
+    chat = FakeChat()
+    with open_home(tmp_path, chat=chat) as c:
+        c.ask_question().sources(question)
+    assert TRANSLATE_PROMPT not in [system for system, _ in chat.calls]
+
+
+def test_a_reply_that_is_not_english_keeps_the_question_as_asked() -> None:
+    echoed = english_version(FakeChat(reply="Was schreibe ich über Caching?"), "Was?")
+    assert echoed is not None and needs_translation(echoed)  # so it is not used
+    assert english_version(FakeChat(reply="کش چیست؟"), "کش چیست؟") is None
+    assert english_version(FakeChat(reply='"Who commented on caching?"'), "Wer hat…?") == (
+        "Who commented on caching?"
+    )
+
+
+def test_wording_the_patterns_miss_is_planned_by_the_model(tmp_path: Path) -> None:
+    library(tmp_path)
+    plan_reply = '{"asks_for": "people", "subjects": ["RAG"], "most": false}'
+    chat = FakeChat(reply=plan_reply)
+    question = "curious which folks keep showing up under my RAG writing"
+    assert hop_in(question) is None
+    with open_home(tmp_path, chat=chat, min_similarity=STRICT) as c:
+        given = c.ask_question().sources(question)
+    assert [s.kind for s in given] == ["graph"]
+    assert "2 people commented on them" in given[0].text
+
+
+@pytest.mark.parametrize(
+    ("reply", "hop"),
+    [
+        (
+            '{"asks_for": "organisations", "subjects": ["caching"], "most": false}',
+            Hop(Target.ORGANISATIONS, ("caching",)),
+        ),
+        (
+            'Sure! {"asks_for": "people", "subjects": ["agents", "caching"], "most": false}',
+            Hop(Target.PEOPLE, ("agents", "caching")),
+        ),
+        ('{"asks_for": "people", "subjects": [], "most": true}', Hop(Target.PEOPLE, most=True)),
+        ('{"asks_for": "subjects", "subjects": [], "most": false}', Hop(Target.SUBJECTS)),
+        ('{"asks_for": "other", "subjects": [], "most": false}', None),
+        ('{"asks_for": "people", "subjects": ["quantum chemistry"], "most": false}', None),
+        ("not json", None),
+    ],
+)
+def test_the_plan_is_read_strictly(reply: str, hop: Hop | None) -> None:
+    question = "which folks weigh in on both my agents and caching posts, and where from"
+    assert plan(FakeChat(reply=reply), question) == hop
+
+
+def test_an_ordinary_question_is_not_sent_to_the_planner(tmp_path: Path) -> None:
+    library(tmp_path)
+    chat = FakeChat()
+    with open_home(tmp_path, chat=chat) as c:
+        c.ask_question().sources("Which conference did I speak at in Berlin?")
+    assert PLAN_PROMPT not in [system for system, _ in chat.calls]
+
+
+def test_a_partly_read_question_is_planned_by_the_model(tmp_path: Path) -> None:
+    library(tmp_path)
+    question = "which readers discuss both my RAG stuff and my AI Agents stuff"
+    assert hop_in(question) is not None and not hop_in(question).subjects  # type: ignore[union-attr]
+    chat = FakeChat(reply='{"asks_for": "people", "subjects": ["RAG", "AI Agents"], "most": false}')
+    with open_home(tmp_path, chat=chat, min_similarity=STRICT) as c:
+        given = c.ask_question().sources(question)
+    assert 'commented on both "RAG" and "AI Agents"' in given[0].text
+
+
+def test_an_organisation_is_never_a_subject(tmp_path: Path) -> None:
+    library(tmp_path)
+    chat = FakeChat(reply='{"asks_for": "people", "subjects": ["Acme Analytics"], "most": false}')
+    with open_home(tmp_path, chat=chat, min_similarity=STRICT) as c:
+        given = c.ask_question().sources("What have commenters from Acme Analytics shared?")
+    assert "graph" not in [s.kind for s in given]

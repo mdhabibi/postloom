@@ -371,7 +371,18 @@ each kind of question gets the sources that can answer it:
   organisations from their headlines, counted per person. The model gets that one list,
   its answer in the first line and the counted items named, and nothing else: threads and
   the overview would offer it other names to add or prefer. When a subject finds nothing,
-  the question is searched like any other.
+  the question is searched like any other. When the patterns don't read a question, or
+  read it without what it starts from (no subject for a list of people or organisations,
+  one subject where it asks for "both"), and a cheap first look sees people and the
+  conversation in it, the chat model plans it (`plan_question.plan`): one line of JSON
+  with what it asks for, its subjects and whether it wants a ranking. The plan is read
+  strictly: a subject must come from the question's own words and may not be a person or
+  organisation in the library, and anything unusable leaves the question as it was.
+- **A question in another language** (letters outside plain Latin, or German, Spanish or
+  French function words and no English ones) is searched by its English version, which
+  the chat model writes (`plan_question.english_version`); the graph questions are read
+  from it too. A reply that is not English keeps the question as asked. The model still
+  answers the question as asked, in its language.
 - **The whole library**, most specific evidence first:
   1. *Named things.* People (by full name, or a first name only one person has), topics
      and series named in the question are looked up in the graph. "What did Jane ask?"
@@ -536,4 +547,5 @@ once the author has replied on LinkedIn, pasting the comments again saves the re
 | 2026-11-26 | Export to RDF, Cypher and GraphML instead of running a graph database | Experts get their own tools (SPARQL, Neo4j, Gephi) on their data while the app stays a one-command install; provenance travels as reified statements and relationship properties. |
 | 2026-11-28 | Fused retrieval and a cross-encoder for "not found", chosen on a benchmark | One similarity cut-off was deciding both what counts as evidence and whether anything answers; too strict for questions asked in other words, too loose for near-topic ones. Measured: 53% to 78% of answerable questions found, 67% to 79% of unanswerable ones correctly empty. |
 | 2026-11-29 | A strictness setting, and a higher default bar for "not found" | Recording the reranker's best score per question showed a plateau: bars from −6.0 to −4.7 all reject 23 of 24 unanswerable questions, for 1–3 points of answerable ones. The default moved to its middle (−5.5); relaxed and strict are measured too, so the trade-off is the user's. |
+| 2026-12-15 | Questions in other languages are translated by the chat model and searched in English; the chat model plans questions about people that the patterns miss | Both use the model the user already has, one short call, and fall back to 0.6.0's way on any unusable reply. Measured on two new sets by a separate writer (new wordings; German and Persian), one half sealed and scored once, and on every ordinary benchmark question for questions wrongly planned. |
 | 2026-12-02 | Import from LinkedIn's data export; multilingual reranker; passages in the reranker's order; questions about organisations via headlines | The export is the user's own data from LinkedIn, so importing it keeps "never scrape". Each change was measured on the tuned benchmark, ten times its size, translated questions or the people questions; an extractive QA check was measured and dropped. A second held-out set was sealed before measuring and scored once. |
