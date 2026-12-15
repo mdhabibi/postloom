@@ -128,7 +128,13 @@ sources, so you can open the passage behind each claim:
   commented and their organisations, and counts. The answer is a complete list, not a
   guess from a few threads; its source lists the articles and posts it counted, so you
   can see what was included. A period works too (*"...on my caching posts this
-  spring?"*).
+  spring?"*). You don't need these exact words: *"security posts - commenters?"* or
+  *"who keeps showing up under my LoRA stuff"* work as well, because your chat model
+  plans a question whose wording postloom's own patterns don't recognise.
+- Ask in your own language. A question in German, Persian or another language is
+  translated to English by your chat model, searched with the English search models,
+  and answered in the language you asked in. You don't need **Many languages** for this
+  when your writing is in English.
 - Follow-up questions keep their subject.
 
 Under an answer about the whole library, postloom says how much it read when that

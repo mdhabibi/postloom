@@ -65,7 +65,8 @@ https://github.com/user-attachments/assets/8f9abdaf-f185-4b6d-bf04-9fdd1535ca7b
 - **Knows your audience.** Every commenter becomes a person in the graph, identified by their
   LinkedIn profile URL, with every article they've interacted with. Ask "who commented on
   my fine-tuning posts?" or "where do they work?" and the answer is counted from the graph,
-  not guessed. Anyone can be removed completely when they ask.
+  not guessed, however you phrase it and in your own language. Anyone can be removed
+  completely when they ask.
 
 ## Install
 
