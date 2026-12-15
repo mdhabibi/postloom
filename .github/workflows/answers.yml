@@ -21,6 +21,18 @@ on:
         description: "Without the graph answers (as 0.5.0 answered)"
         type: boolean
         default: false
+      as_06:
+        description: "Without translation and the model's planning (as 0.6.0 answered)"
+        type: boolean
+        default: false
+      languages:
+        description: "Compare 0.6.0 and 0.7.0 on German and Persian questions instead"
+        type: boolean
+        default: false
+      plans:
+        description: "Show which ordinary questions the model would plan as about people"
+        type: boolean
+        default: false
   push:
     tags-ignore: ["*"]
     paths:
@@ -43,6 +55,9 @@ jobs:
       UNSEAL: ${{ inputs.unseal && '--unseal' || '' }}
       HOPS: ${{ inputs.hops && '--hops' || '' }}
       NO_GRAPH: ${{ inputs.no_graph && '--no-graph' || '' }}
+      AS_06: ${{ inputs.as_06 && '--as-0.6' || '' }}
+      LANGUAGES: ${{ inputs.languages && '--languages' || '' }}
+      PLANS: ${{ inputs.plans && '--plans' || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -58,4 +73,4 @@ jobs:
       - name: Ask
         env:
           PYTHONPATH: .
-        run: uv run python scripts/eval/answers.py --model "$MODEL" --shard ${{ matrix.shard }}/16 $UNSEAL $HOPS $NO_GRAPH
+        run: uv run python scripts/eval/answers.py --model "$MODEL" --shard ${{ matrix.shard }}/16 $UNSEAL $HOPS $NO_GRAPH $AS_06 $LANGUAGES $PLANS

@@ -1,0 +1,285 @@
+# German and Persian questions, set H: SEALED. Same writer, same time. Not read; scored
+# once, when the 0.7.0 work is final (--unseal).
+
+[[question]]
+text = "Von wie viel auf wie viel ist unsere monatliche Modellrechnung durch den semantischen Cache gesunken?"
+lang = "de"
+kind = "fact"
+answers = ["A01"]
+writer = "H"
+
+[[question]]
+text = "Was hat die Umstellung auf 400-Token-Chunks beim Recall@5 gebracht?"
+lang = "de"
+kind = "fact"
+answers = ["A12"]
+writer = "H"
+
+[[question]]
+text = "Über wie viele Top-Treffer läuft der Cross-Encoder-Reranker, und welchen Anteil falscher Top-Antworten hat er behoben?"
+lang = "de"
+kind = "fact"
+answers = ["A14"]
+writer = "H"
+
+[[question]]
+text = "Wie viele unserer Alerts haben wir gelöscht, nachdem ein Quartal lang niemand darauf reagiert hatte?"
+lang = "de"
+kind = "fact"
+answers = ["P68"]
+writer = "H"
+
+[[question]]
+text = "Um wie viel Prozent ist die GPU-Rechnung gesunken, seit wir nachts auf null herunterskalieren?"
+lang = "de"
+kind = "fact"
+answers = ["A17"]
+writer = "H"
+
+[[question]]
+text = "Wie zuverlässig wurden handschriftliche Randnotizen erkannt?"
+lang = "de"
+kind = "fact"
+answers = ["P29"]
+writer = "H"
+
+[[question]]
+text = "Bei welcher Sprache hat Lena Okafor bei Northwind Analytics dieselbe Token-Steuer beobachtet, und wie hoch war sie?"
+lang = "de"
+kind = "comment"
+answers = ["A10"]
+writer = "H"
+
+[[question]]
+text = "Wie hat Jonah Pike das Problem mit unterbrochenen Spot-Instanzen beim LoRA-Training gelöst?"
+lang = "de"
+kind = "comment"
+answers = ["P15"]
+writer = "H"
+
+[[question]]
+text = "Was hat Marco Silva gecacht, um die p95-Latenz zu senken, und um wie viel ist sie gefallen?"
+lang = "de"
+kind = "comment"
+answers = ["P54"]
+writer = "H"
+
+[[question]]
+text = "Von welchem Basismodell sind wir beim Fine-Tuning ausgegangen?"
+lang = "de"
+kind = "absent"
+answers = []
+writer = "H"
+
+[[question]]
+text = "Wie heißt der Dienstleister, der unsere Website übersetzt?"
+lang = "de"
+kind = "absent"
+answers = []
+writer = "H"
+
+[[question]]
+text = "Bei welchem Anbieter lief die gehostete Vektordatenbank, von der wir weggegangen sind?"
+lang = "de"
+kind = "absent"
+answers = []
+writer = "H"
+
+[[question]]
+text = "Wie hoch ist die Cache-Trefferquote bei polnischen Anfragen?"
+lang = "de"
+kind = "absent"
+answers = []
+writer = "H"
+
+[[question]]
+text = "Wer hat letzte Saison die Bundesliga gewonnen?"
+lang = "de"
+kind = "absent"
+answers = []
+writer = "H"
+
+[[question]]
+text = "Wer hat im Dezember 2025 unter meinem Beitrag zu GPU-Kosten und Self-Hosting kommentiert?"
+lang = "de"
+kind = "people"
+answers = ["Daniel Ortiz", "Felix Braun", "Nora Feld", "Oskar Bremer", "Samir Haddad", "Yusuf Kaya"]
+writer = "H"
+
+[[question]]
+text = "Aus welchen Unternehmen kommen die Leute, die meine Beiträge zu Vektorsuche und hybrider Suche kommentieren?"
+lang = "de"
+kind = "organisations"
+answers = ["Quillbase"]
+writer = "H"
+
+[[question]]
+text = "Worüber diskutiert Grace Owusu bei mir meistens mit?"
+lang = "de"
+kind = "subjects"
+answers = [["caching", "cache"], ["vision", "multimodal", "OCR"], ["multilingual", "tokenization", "tokenizer", "language detection"]]
+wrong = [["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"], ["agents", "agent"]]
+writer = "H"
+
+[[question]]
+text = "Wer ist sowohl bei meinen Security-Beiträgen als auch bei den Monitoring-Beiträgen in den Kommentaren aktiv?"
+lang = "de"
+kind = "people"
+answers = ["Liam Novak", "Marco Silva", "Priya Raman"]
+writer = "H"
+
+[[question]]
+text = "Hat jemand von Helios Health meine Monitoring-Posts kommentiert?"
+lang = "de"
+kind = "people"
+answers = ["Mira Castell"]
+writer = "H"
+
+[[question]]
+text = "Gibt es Kommentare von Leuten bei Fernway Retail unter meinen GPU-Beiträgen?"
+lang = "de"
+kind = "none"
+answers = []
+writer = "H"
+
+[[question]]
+text = "مدل ۳ میلیارد پارامتری را با چند نمونه فاین‌تیون کردیم؟"
+lang = "fa"
+kind = "fact"
+answers = ["A05"]
+writer = "H"
+
+[[question]]
+text = "زیر چه حجمی از توکن در روز، API میزبانی‌شده از GPUهای خودمان ارزان‌تر درمی‌آمد؟"
+lang = "fa"
+kind = "fact"
+answers = ["P67"]
+writer = "H"
+
+[[question]]
+text = "زبان پیام‌های کوتاه‌تر از ۲۰ کاراکتر در چند درصد موارد اشتباه تشخیص داده می‌شد؟"
+lang = "fa"
+kind = "fact"
+answers = ["A20"]
+writer = "H"
+
+[[question]]
+text = "سقف تعداد فراخوانی ابزار در هر اجرای ایجنت چند است و وقتی به آن برسد چه می‌شود؟"
+lang = "fa"
+kind = "fact"
+answers = ["P23"]
+writer = "H"
+
+[[question]]
+text = "مدل داور پاسخ‌های بلندتر را ترجیح می‌داد؛ برای حلش چه کار کردیم؟"
+lang = "fa"
+kind = "fact"
+answers = ["A22"]
+writer = "H"
+
+[[question]]
+text = "وقتی ترجمه‌ی کوئری قبل از جستجو را کنار گذاشتیم، جستجو به زبان اصلی چقدر بهتر شد؟"
+lang = "fa"
+kind = "fact"
+answers = ["A30"]
+writer = "H"
+
+[[question]]
+text = "Oskar Bremer گفت چرا Quillbase هنوز از پایگاه داده‌ی برداری استفاده می‌کند؟"
+lang = "fa"
+kind = "comment"
+answers = ["P14"]
+writer = "H"
+
+[[question]]
+text = "Ines Kowal برای اینکه بفهمند ارائه‌دهنده بی‌صدا نسخه‌ی مدل را عوض کرده، چه کار می‌کنند؟"
+lang = "fa"
+kind = "comment"
+answers = ["A08"]
+writer = "H"
+
+[[question]]
+text = "در Copperline Labs با مدل‌های داور چه کار می‌کنند و به کدام حکم‌ها اعتماد دارند؟"
+lang = "fa"
+kind = "comment"
+answers = ["P32"]
+writer = "H"
+
+[[question]]
+text = "GPUهای ما روی کدام ارائه‌دهنده‌ی ابری اجرا می‌شوند؟"
+lang = "fa"
+kind = "absent"
+answers = []
+writer = "H"
+
+[[question]]
+text = "باگ‌بانتی ما برای آن تزریق پنهان در متن سفید چقدر پول داد؟"
+lang = "fa"
+kind = "absent"
+answers = []
+writer = "H"
+
+[[question]]
+text = "یک پاسخ به اسپانیایی چند برابر انگلیسی توکن مصرف می‌کند؟"
+lang = "fa"
+kind = "absent"
+answers = []
+writer = "H"
+
+[[question]]
+text = "برای جستجوی عکس از کدام مدل تصویری استفاده می‌کنیم و دقتش چقدر است؟"
+lang = "fa"
+kind = "absent"
+answers = []
+writer = "H"
+
+[[question]]
+text = "دستور پخت قورمه‌سبزی را می‌دانی؟"
+lang = "fa"
+kind = "absent"
+answers = []
+writer = "H"
+
+[[question]]
+text = "در دسامبر ۲۰۲۵ چه کسانی زیر نوشته‌های من درباره‌ی ارزیابی RAG نظر دادند؟"
+lang = "fa"
+kind = "people"
+answers = ["Chloe Martin", "Elena Rossi", "Hana Lindqvist", "Ines Kowal", "Sofia Lind", "Tomas Arends"]
+writer = "H"
+
+[[question]]
+text = "Ken Watanabe معمولاً زیر کدام موضوع‌های من کامنت می‌گذارد؟"
+lang = "fa"
+kind = "subjects"
+answers = [["agents", "agent"], ["prompt injection", "security", "red team"], ["fine-tuning", "fine-tune", "LoRA"]]
+wrong = [["caching", "cache"], ["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"]]
+writer = "H"
+
+[[question]]
+text = "چه کسانی هم زیر پست‌های فاین‌تیونینگ و هم زیر پست‌های سرو مدل روی GPU کامنت گذاشته‌اند؟"
+lang = "fa"
+kind = "people"
+answers = ["Jonah Pike", "Nora Feld"]
+writer = "H"
+
+[[question]]
+text = "از ژوئیه ۲۰۲۶ به بعد، چه کسی بیشتر از همه زیر پست‌های هزینه‌ی GPU و inference کامنت گذاشته؟"
+lang = "fa"
+kind = "people"
+ranked = true
+answers = ["Daniel Ortiz"]
+writer = "H"
+
+[[question]]
+text = "کسانی که از ژوئیه تا سپتامبر ۲۰۲۶ زیر پست‌های کش کامنت گذاشتند، در کدام شرکت‌ها کار می‌کنند؟"
+lang = "fa"
+kind = "organisations"
+answers = ["Helios Health", "Northwind Analytics", "Quillbase"]
+writer = "H"
+
+[[question]]
+text = "کسی از Helios Health درباره‌ی پست‌های امنیت و prompt injection من نظری داده؟"
+lang = "fa"
+kind = "none"
+answers = []
+writer = "H"

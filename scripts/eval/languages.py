@@ -31,6 +31,12 @@ from tests.fakes import FakeChat
 
 MULTILINGUAL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 LANGUAGES = Path(__file__).with_name("languages.toml")
+WRITTEN = Path(__file__).with_name("lang-heldout.toml")
+"""German and Persian questions written in those languages by a separate writer, from the
+library alone (0.7.0); also questions about people, scored by answers.py --hops."""
+WRITTEN_SEALED = Path(__file__).with_name("lang-sealed.toml")
+"""The same writer's second set: scored once, when the 0.7.0 work is final (--unseal)."""
+HOP_KINDS = ("people", "organisations", "subjects", "none")
 CODES = {"en": "English", "de": "German", "fa": "Persian"}
 
 
@@ -59,27 +65,66 @@ def load(items: list[Item], path: Path = LANGUAGES) -> dict[str, list[Question]]
     return out
 
 
+def load_written(items: list[Item], path: Path) -> dict[str, list[Question]]:
+    """The ordinary questions (not those about people) of a written set, per language.
+    Errors name a question by number only, so a sealed set stays unread."""
+    if not path.exists():
+        return {}
+    by_ref = {item.ref: item for item in items}
+    out: dict[str, list[Question]] = {}
+    for n, entry in enumerate(tomllib.loads(path.read_text("utf-8")).get("question", []), 1):
+        kind = str(entry.get("kind", ""))
+        if kind in HOP_KINDS:
+            continue
+        lang = str(entry.get("lang", ""))
+        answers = [str(a).strip().upper() for a in entry.get("answers", [])]
+        if lang not in CODES or any(a not in by_ref for a in answers):
+            raise ValueError(f"{path.name}: question {n} has an unknown language or item.")
+        gold = frozenset(by_ref[a].id or a for a in answers)
+        out.setdefault(lang, []).append(Question(kind or "fact", str(entry["text"]), gold))
+    return out
+
+
 def score(
     home: Path,
     embedder: LocalEmbeddings,
     asked: list[Question],
     reranker: Reranker | None = None,
     strictness: Strictness = "balanced",
+    chat_model: str | None = None,
 ) -> tuple[int, int]:
-    """(answerable found %, correct "not found" %)."""
+    """(answerable found %, correct "not found" %). With ``chat_model``, questions go
+    through that Ollama model where postloom calls one (translation, planning)."""
     settings = replace(Settings.load(home), reranking=False, strictness=strictness)
+    chat = FakeChat()
+    if chat_model is not None:
+        settings = replace(
+            settings,
+            provider="ollama",
+            models={task: chat_model for task in ("extraction", "comments", "chat", "reply")},
+        )
     found = empty = 0
     answerable = [q for q in asked if q.gold]
-    with build_container(settings, embedder=embedder, chat=FakeChat(), reranker=reranker) as c:
+    absent = len(asked) - len(answerable)
+    if not asked:
+        return 0, 0
+    with build_container(
+        settings, embedder=embedder, reranker=reranker, chat=chat if chat_model is None else None
+    ) as c:
         ask = c.ask_question()
         for q in asked:
             given = {s.article_id or "overview" for s in ask.sources(q.text)}
+            if chat_model is not None and q.kind != "sealed":
+                row = {"q": q.text, "gold": sorted(q.gold), "given": sorted(given)}
+                print("LANGQ " + json.dumps(row, ensure_ascii=False), flush=True)
             if q.gold:
                 found += bool(given & q.gold)
             else:
                 empty += not given
-    absent = len(asked) - len(answerable)
-    return round(100 * found / len(answerable)), round(100 * empty / absent)
+    return (
+        round(100 * found / len(answerable)) if answerable else 0,
+        round(100 * empty / absent) if absent else 0,
+    )
 
 
 def gate_rows(
@@ -114,6 +159,58 @@ def gate_rows(
     return rows
 
 
+def compare(models: Path, chat_model: str, unseal: bool, out: Path) -> str:
+    """0.6.0's way (multilingual search, nothing translated) against 0.7.0's (the question
+    translated by the chat model, then the default English search), on the benchmark's
+    questions in German and Persian and on the separate writer's."""
+    from postloom.application.use_cases import ask_question
+
+    english = LocalEmbeddings(models)
+    multilingual = LocalEmbeddings(models, MULTILINGUAL)
+    english_items = build_library(out / "languages-english-home", english)
+    multi_items = build_library(out / "languages-multi-home", multilingual)
+    ways = {
+        "0.6.0: multilingual search": (
+            out / "languages-multi-home",
+            multilingual,
+            multi_items,
+            LocalReranker(models, MULTILINGUAL_RERANKER),
+            False,
+        ),
+        "0.7.0: translated, then English search": (
+            out / "languages-english-home",
+            english,
+            english_items,
+            LocalReranker(models),
+            True,
+        ),
+    }
+    sets: list[tuple[str, Path | None]] = [("Benchmark, translated (40)", None)]
+    sets += [("Held out, written (14)", WRITTEN)] if WRITTEN.exists() else []
+    if unseal and WRITTEN_SEALED.exists():
+        sets.append(("Sealed, written (14)", WRITTEN_SEALED))
+    lines = [
+        "# In other languages: 0.6.0 against 0.7.0\n",
+        f'Answerable found / correctly "not found". Translation by {chat_model}.\n',
+        "| Way | Questions | German | Persian |",
+        "|---|---|---:|---:|",
+    ]
+    for way, (home, embedder, items, reranker, translate) in ways.items():
+        ask_question.TRANSLATE_QUESTIONS = translate
+        for name, path in sets:
+            asked = load(items) if path is None else load_written(items, path)
+            if path == WRITTEN_SEALED:
+                asked = {k: [replace(q, kind="sealed") for q in v] for k, v in asked.items()}
+            cells: list[str] = []
+            for code in ("de", "fa"):
+                f, e = score(home, embedder, asked.get(code, []), reranker, chat_model=chat_model)
+                cells.append(f"{f}% / {e}%")
+            lines.append(f"| {way} | {name} | {' | '.join(cells)} |")
+            print(lines[-1], flush=True)
+    ask_question.TRANSLATE_QUESTIONS = True
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--home", type=Path, default=Path(".eval/languages-home"))
@@ -121,6 +218,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=Path(".eval"))
     args = parser.parse_args(argv)
 
+    from postloom.application.use_cases import ask_question
+
+    # No chat model here: questions are searched as asked, as with "Many languages" alone.
+    # The comparison with translation is compare(), run by answers.py --languages.
+    ask_question.TRANSLATE_QUESTIONS = False
     embedder = LocalEmbeddings(args.models, MULTILINGUAL)
     items = build_library(args.home, embedder)
     asked = load(items)

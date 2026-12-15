@@ -1,0 +1,190 @@
+# Questions about people in many wordings, set G: by a second separate writer (an AI
+# model), from the library alone (export.py), 2026-12-15. Looked at during the 0.7.0
+# work; never used to choose a setting.
+
+[[question]]
+text = "curious who's always in the comments on my semantic caching stuff"
+kind = "people"
+answers = ["Daniel Ortiz", "Felix Braun", "Grace Owusu", "Lena Okafor", "Mira Castell", "Oskar Bremer", "Samir Haddad"]
+writer = "G"
+
+[[question]]
+text = "prompt injection posts - commenters?"
+kind = "people"
+answers = ["Aiko Brandt", "Ken Watanabe", "Liam Novak", "Marco Silva", "Priya Raman", "Ravi Thorne", "Yusuf Kaya"]
+writer = "G"
+
+[[question]]
+text = "which companies do the folks commenting on my agent posts work at"
+kind = "organisations"
+answers = ["Fernway Retail", "Northwind Analytics"]
+writer = "G"
+
+[[question]]
+text = "what does Samir Haddad usually weigh in on?"
+kind = "subjects"
+answers = [["caching", "cache"], ["vector search", "hybrid search", "vector database", "reranking"], ["GPU", "inference cost", "serving", "self-hosting"]]
+wrong = [["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"], ["agents", "agent"]]
+writer = "G"
+
+[[question]]
+text = "who replied to both my caching posts and the gpu cost ones"
+kind = "people"
+answers = ["Daniel Ortiz", "Felix Braun", "Oskar Bremer", "Samir Haddad"]
+writer = "G"
+
+[[question]]
+text = "who's the single most active commenter on my cache content?"
+kind = "people"
+ranked = true
+answers = ["Lena Okafor"]
+writer = "G"
+
+[[question]]
+text = "anyone from Northwind Analytics chime in on my tokenizer / multilingual posts?"
+kind = "people"
+answers = ["Lena Okafor"]
+writer = "G"
+
+[[question]]
+text = "who commented on my fine-tuning post back in december 2025"
+kind = "people"
+answers = ["Elena Rossi", "Jonah Pike", "Mira Castell", "Tomas Arends"]
+writer = "G"
+
+[[question]]
+text = "did anybody from northwind analytics react to my rag evaluation posts"
+kind = "none"
+answers = []
+writer = "G"
+
+[[question]]
+text = "Is there anyone who commented on both my caching posts and my security posts?"
+kind = "none"
+answers = []
+writer = "G"
+
+[[question]]
+text = "List everyone who engaged with my OCR and vision-model writing."
+kind = "people"
+answers = ["Aiko Brandt", "Amara Diallo", "Chloe Martin", "Grace Owusu", "Hana Lindqvist", "Nora Feld", "Tomas Arends"]
+writer = "G"
+
+[[question]]
+text = "Give me the employers behind the comments on my monitoring and alerting posts"
+kind = "organisations"
+answers = ["Helios Health"]
+writer = "G"
+
+[[question]]
+text = "what topics does priya raman usually reply to"
+kind = "subjects"
+answers = [["multilingual", "tokenization", "tokenizer", "language detection"], ["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"], ["prompt injection", "security", "red team"], ["monitoring", "observability", "alerts", "dashboards", "tracing"]]
+wrong = [["caching", "cache"], ["agents", "agent"]]
+writer = "G"
+
+[[question]]
+text = "which readers discuss both my eval stuff and my multilingual stuff"
+kind = "people"
+answers = ["Elena Rossi", "Hana Lindqvist", "Ines Kowal", "Priya Raman"]
+writer = "G"
+
+[[question]]
+text = "Who comments the most on the vision / multimodal posts?"
+kind = "people"
+ranked = true
+answers = ["Amara Diallo"]
+writer = "G"
+
+[[question]]
+text = "who commneted on my hybrid search and vector db posts"
+kind = "people"
+answers = ["Hana Lindqvist", "Liam Novak", "Marco Silva", "Oskar Bremer", "Samir Haddad", "Sofia Lind", "Yusuf Kaya"]
+writer = "G"
+
+[[question]]
+text = "caching posts from oct and nov 2026 - what firms were the commenters from?"
+kind = "organisations"
+answers = ["Helios Health", "Northwind Analytics"]
+writer = "G"
+
+[[question]]
+text = "Is there anybody from Fernway Retail in the comments on my security writing?"
+kind = "people"
+answers = ["Aiko Brandt"]
+writer = "G"
+
+[[question]]
+text = "Tom Becker - what does he tend to discuss on my feed"
+kind = "subjects"
+answers = [["agents", "agent"], ["monitoring", "observability", "alerts", "dashboards", "tracing"], ["GPU", "inference cost", "serving", "self-hosting"]]
+wrong = [["caching", "cache"], ["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"]]
+writer = "G"
+
+[[question]]
+text = "who left comments on my monitoring posts in december 2025?"
+kind = "none"
+answers = []
+writer = "G"
+
+[[question]]
+text = "just the agent articles, not the short posts: who commented there?"
+kind = "people"
+answers = ["Chloe Martin", "Jonah Pike", "Ken Watanabe", "Lena Okafor", "Ravi Thorne", "Tom Becker"]
+writer = "G"
+
+[[question]]
+text = "people who show up on both fine-tuning and vision posts?"
+kind = "people"
+answers = ["Amara Diallo", "Nora Feld", "Tomas Arends"]
+writer = "G"
+
+[[question]]
+text = "where do the people discussing my LoRA / fine-tuning work actually work"
+kind = "organisations"
+answers = ["Copperline Labs", "Helios Health"]
+writer = "G"
+
+[[question]]
+text = "who responded to my vector search posts in October and November 2026"
+kind = "people"
+answers = ["Hana Lindqvist", "Liam Novak", "Marco Silva", "Sofia Lind", "Yusuf Kaya"]
+writer = "G"
+
+[[question]]
+text = "Oskar Bremer seems to like my posts - which subjects tho?"
+kind = "subjects"
+answers = [["caching", "cache"], ["vector search", "hybrid search", "vector database", "reranking"], ["GPU", "inference cost", "serving", "self-hosting"]]
+wrong = [["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"], ["agents", "agent"]]
+writer = "G"
+
+[[question]]
+text = "top commenter on my monitoring stuff?"
+kind = "people"
+ranked = true
+answers = ["Marco Silva"]
+writer = "G"
+
+[[question]]
+text = "has anyone from Helios Health ever commented on my agent posts"
+kind = "none"
+answers = []
+writer = "G"
+
+[[question]]
+text = "names pls: my network's reactions to the gpu serving / inference cost posts"
+kind = "people"
+answers = ["Daniel Ortiz", "Felix Braun", "Jonah Pike", "Nora Feld", "Oskar Bremer", "Samir Haddad", "Tom Becker", "Yusuf Kaya"]
+writer = "G"
+
+[[question]]
+text = "caching: which organisations do the commenters belong to"
+kind = "organisations"
+answers = ["Helios Health", "Northwind Analytics", "Quillbase"]
+writer = "G"
+
+[[question]]
+text = "anyone engage with both my agents pieces and my prompt-injection pieces?"
+kind = "people"
+answers = ["Aiko Brandt", "Ken Watanabe", "Ravi Thorne"]
+writer = "G"
