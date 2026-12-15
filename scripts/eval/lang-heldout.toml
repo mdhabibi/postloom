@@ -1,0 +1,285 @@
+# German and Persian questions, set G: by the same separate writer, 2026-12-15. Looked at
+# during the 0.7.0 work; never used to choose a setting.
+
+[[question]]
+text = "Wie oft hat der Agent beim ersten Ausfall die fehlgeschlagene Zahlungsabfrage wiederholt?"
+lang = "de"
+kind = "fact"
+answers = ["A03"]
+writer = "G"
+
+[[question]]
+text = "Wie viel teurer ist dieselbe Support-Antwort auf Deutsch als auf Englisch, gemessen in Tokens?"
+lang = "de"
+kind = "fact"
+answers = ["A10"]
+writer = "G"
+
+[[question]]
+text = "Wie viel sparen wir im Monat, seit wir die gehostete Vektordatenbank los sind?"
+lang = "de"
+kind = "fact"
+answers = ["P24"]
+writer = "G"
+
+[[question]]
+text = "Nach wie vielen Stunden verfallen gecachte Antworten, in denen Preise oder Lagerbestände vorkommen?"
+lang = "de"
+kind = "fact"
+answers = ["A21"]
+writer = "G"
+
+[[question]]
+text = "Welcher Anteil der Latenz entfiel laut unseren Traces aufs Retrieval statt auf die Generierung?"
+lang = "de"
+kind = "fact"
+answers = ["A28"]
+writer = "G"
+
+[[question]]
+text = "Welche Lernrate lief beim Fine-Tuning stabil, und bei welcher kam es schon nach einer Epoche zum Overfitting?"
+lang = "de"
+kind = "fact"
+answers = ["P65"]
+writer = "G"
+
+[[question]]
+text = "Wie viele Lieferscheine liest Fernway Retail laut Aiko Brandt täglich auf diese Weise?"
+lang = "de"
+kind = "comment"
+answers = ["P19"]
+writer = "G"
+
+[[question]]
+text = "Warum hat Mira Castell bei Gesundheitsfragen das Caching komplett abgeschaltet?"
+lang = "de"
+kind = "comment"
+answers = ["P51"]
+writer = "G"
+
+[[question]]
+text = "Wozu baut Priya Raman ein Canary-Token in jeden System-Prompt ein?"
+lang = "de"
+kind = "comment"
+answers = ["P36"]
+writer = "G"
+
+[[question]]
+text = "Welches Embedding-Modell verwenden wir eigentlich für die Suche?"
+lang = "de"
+kind = "absent"
+answers = []
+writer = "G"
+
+[[question]]
+text = "Mit welchem Serving-Framework betreiben wir unser selbst gehostetes Modell, vLLM oder etwas anderem?"
+lang = "de"
+kind = "absent"
+answers = []
+writer = "G"
+
+[[question]]
+text = "Was kostet uns der A100-Trainingscluster pro Monat?"
+lang = "de"
+kind = "absent"
+answers = []
+writer = "G"
+
+[[question]]
+text = "Wie viel mehr Tokens braucht eine Antwort auf Persisch im Vergleich zu Englisch?"
+lang = "de"
+kind = "absent"
+answers = []
+writer = "G"
+
+[[question]]
+text = "Hast du ein gutes Rezept für Apfelstrudel?"
+lang = "de"
+kind = "absent"
+answers = []
+writer = "G"
+
+[[question]]
+text = "Wer kommentiert eigentlich meine Beiträge zu Mehrsprachigkeit und Tokenisierung?"
+lang = "de"
+kind = "people"
+answers = ["Amara Diallo", "Elena Rossi", "Grace Owusu", "Hana Lindqvist", "Ines Kowal", "Lena Okafor", "Priya Raman"]
+writer = "G"
+
+[[question]]
+text = "Bei welchen Firmen arbeiten die Leute, die unter meinen Posts zu GPU-Kosten und Inferenz kommentieren?"
+lang = "de"
+kind = "organisations"
+answers = ["Quillbase"]
+writer = "G"
+
+[[question]]
+text = "Zu welchen Themen meldet sich Elena Rossi bei mir normalerweise zu Wort?"
+lang = "de"
+kind = "subjects"
+answers = [["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"], ["fine-tuning", "fine-tune", "LoRA"], ["multilingual", "tokenization", "tokenizer", "language detection"]]
+wrong = [["caching", "cache"], ["agents", "agent"]]
+writer = "G"
+
+[[question]]
+text = "Wer kommentiert sowohl meine Beiträge zur RAG-Evaluierung als auch die zum Monitoring?"
+lang = "de"
+kind = "people"
+answers = ["Ines Kowal", "Priya Raman", "Sofia Lind"]
+writer = "G"
+
+[[question]]
+text = "Wer kommentiert meine Fine-Tuning-Artikel am häufigsten? Nur die Artikel, nicht die kurzen Posts."
+lang = "de"
+kind = "people"
+ranked = true
+answers = ["Tomas Arends"]
+writer = "G"
+
+[[question]]
+text = "Hat sich jemand von Copperline Labs zu meinen Caching-Beiträgen geäußert?"
+lang = "de"
+kind = "none"
+answers = []
+writer = "G"
+
+[[question]]
+text = "مدل بینایی‌-زبانی جمع فاکتورها را با چه دقتی استخراج کرد و پایپ‌لاین OCR قبلی ما چقدر دقیق بود؟"
+lang = "fa"
+kind = "fact"
+answers = ["A09"]
+writer = "G"
+
+[[question]]
+text = "از تزریق‌هایی که تیم قرمز پیدا کرد، چندتا از راه اسناد بازیابی‌شده آمده بودند؟"
+lang = "fa"
+kind = "fact"
+answers = ["A06"]
+writer = "G"
+
+[[question]]
+text = "بدترین اتفاقی که با کش برایمان افتاد چه بود؟"
+lang = "fa"
+kind = "fact"
+answers = ["P61"]
+writer = "G"
+
+[[question]]
+text = "زمان اجرای ایجنت به طور میانه چقدر است و کندترین اجراها چقدر طول می‌کشند؟"
+lang = "fa"
+kind = "fact"
+answers = ["A23"]
+writer = "G"
+
+[[question]]
+text = "برای راه‌اندازی پشتیبانی زبان لهستانی چند نمونه‌ی بازبینی‌شده اضافه کردیم؟"
+lang = "fa"
+kind = "fact"
+answers = ["P30"]
+writer = "G"
+
+[[question]]
+text = "وقتی هر نمودار را در یک جمله توصیف کردیم، چند گزارش قدیمی در جستجو قابل پیدا شدن شد؟"
+lang = "fa"
+kind = "fact"
+answers = ["A29"]
+writer = "G"
+
+[[question]]
+text = "Samir Haddad گفت تطابق دقیق در عنوان‌ها را با چه ضریبی تقویت می‌کنند؟"
+lang = "fa"
+kind = "comment"
+answers = ["A04"]
+writer = "G"
+
+[[question]]
+text = "Priya Raman درباره‌ی چت‌های هندی-انگلیسی و مدل تشخیص قصد چه گفت؟"
+lang = "fa"
+kind = "comment"
+answers = ["P60"]
+writer = "G"
+
+[[question]]
+text = "در Fernway Retail از وقتی ایجنت پیش‌نویس بازپرداخت را آماده می‌کند و یک نفر دکمه‌ی ارسال را می‌زند، بازپرداخت‌ها چقدر سریع‌تر شده‌اند؟"
+lang = "fa"
+kind = "comment"
+answers = ["P33"]
+writer = "G"
+
+[[question]]
+text = "برای ری‌رنکر دقیقاً از کدام مدل استفاده می‌کنیم؟"
+lang = "fa"
+kind = "absent"
+answers = []
+writer = "G"
+
+[[question]]
+text = "برای ردیابی (tracing) درخواست‌ها از چه ابزاری استفاده می‌کنیم؟"
+lang = "fa"
+kind = "absent"
+answers = []
+writer = "G"
+
+[[question]]
+text = "تیم قرمز ما چند نفر بودند؟"
+lang = "fa"
+kind = "absent"
+answers = []
+writer = "G"
+
+[[question]]
+text = "دقت پروژه‌ی خواندن رسیدها چقدر است؟"
+lang = "fa"
+kind = "absent"
+answers = []
+writer = "G"
+
+[[question]]
+text = "هوای تهران فردا چطور است؟"
+lang = "fa"
+kind = "absent"
+answers = []
+writer = "G"
+
+[[question]]
+text = "چه کسانی زیر پست‌های من درباره‌ی جستجوی برداری و جستجوی ترکیبی کامنت گذاشته‌اند؟"
+lang = "fa"
+kind = "people"
+answers = ["Hana Lindqvist", "Liam Novak", "Marco Silva", "Oskar Bremer", "Samir Haddad", "Sofia Lind", "Yusuf Kaya"]
+writer = "G"
+
+[[question]]
+text = "کسانی که بین ژوئیه و سپتامبر ۲۰۲۶ زیر پست‌های من درباره‌ی ایجنت‌ها کامنت گذاشتند، در کدام شرکت‌ها کار می‌کنند؟"
+lang = "fa"
+kind = "organisations"
+answers = ["Fernway Retail", "Northwind Analytics"]
+writer = "G"
+
+[[question]]
+text = "Chloe Martin بیشتر زیر چه موضوعاتی کامنت می‌گذارد؟"
+lang = "fa"
+kind = "subjects"
+answers = [["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"], ["vision", "multimodal", "OCR"], ["agents", "agent"]]
+wrong = [["caching", "cache"], ["vector search", "hybrid search", "vector database", "reranking"]]
+writer = "G"
+
+[[question]]
+text = "چه کسانی هم درباره‌ی ایجنت‌ها و هم درباره‌ی هزینه‌ی GPU و سرو کردن مدل نظر داده‌اند؟"
+lang = "fa"
+kind = "people"
+answers = ["Daniel Ortiz", "Jonah Pike", "Tom Becker"]
+writer = "G"
+
+[[question]]
+text = "در اکتبر و نوامبر ۲۰۲۶ چه کسانی زیر پست‌های فاین‌تیونینگ من کامنت گذاشتند؟"
+lang = "fa"
+kind = "people"
+answers = ["Elena Rossi", "Nora Feld", "Tomas Arends"]
+writer = "G"
+
+[[question]]
+text = "کسی هست که هم زیر پست‌های مانیتورینگ و هم زیر پست‌های مدل‌های بینایی کامنت گذاشته باشد؟"
+lang = "fa"
+kind = "none"
+answers = []
+writer = "G"

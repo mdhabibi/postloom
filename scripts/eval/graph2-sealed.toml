@@ -1,0 +1,189 @@
+# Questions about people in many wordings, set H: SEALED. Same writer, same time. Not
+# read; scored once, when the 0.7.0 work is final (--unseal).
+
+[[question]]
+text = "Who's been weighing in on my RAG evaluation stuff?"
+kind = "people"
+answers = ["Chloe Martin", "Elena Rossi", "Hana Lindqvist", "Ines Kowal", "Priya Raman", "Sofia Lind", "Tomas Arends"]
+writer = "H"
+
+[[question]]
+text = "fine-tuning crowd - who are they?"
+kind = "people"
+answers = ["Amara Diallo", "Elena Rossi", "Jonah Pike", "Ken Watanabe", "Mira Castell", "Nora Feld", "Tomas Arends"]
+writer = "H"
+
+[[question]]
+text = "the vision-model commenters, which teams or companies are they at?"
+kind = "organisations"
+answers = ["Copperline Labs", "Fernway Retail"]
+writer = "H"
+
+[[question]]
+text = "security commenters: employers?"
+kind = "organisations"
+answers = ["Fernway Retail"]
+writer = "H"
+
+[[question]]
+text = "What does Hana Lindqvist tend to comment on?"
+kind = "subjects"
+answers = [["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"], ["vector search", "hybrid search", "vector database", "reranking"], ["multilingual", "tokenization", "tokenizer", "language detection"], ["vision", "multimodal", "OCR"]]
+wrong = [["caching", "cache"], ["agents", "agent"]]
+writer = "H"
+
+[[question]]
+text = "ravi thorne - which of my topics does he react to"
+kind = "subjects"
+answers = [["agents", "agent"], ["prompt injection", "security", "red team"]]
+wrong = [["caching", "cache"], ["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"]]
+writer = "H"
+
+[[question]]
+text = "I see Mira Castell a lot. What kinds of posts of mine does she reply to?"
+kind = "subjects"
+answers = [["caching", "cache"], ["fine-tuning", "fine-tune", "LoRA"], ["monitoring", "observability", "alerts", "dashboards", "tracing"]]
+wrong = [["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"], ["agents", "agent"]]
+writer = "H"
+
+[[question]]
+text = "Who discusses both my search/retrieval posts and my monitoring posts?"
+kind = "people"
+answers = ["Liam Novak", "Marco Silva", "Sofia Lind"]
+writer = "H"
+
+[[question]]
+text = "which folks comment on both the multimodal stuff and the language/tokenizer stuff"
+kind = "people"
+answers = ["Amara Diallo", "Grace Owusu", "Hana Lindqvist"]
+writer = "H"
+
+[[question]]
+text = "anyone who's in the comments of both my caching and my multilingual posts?"
+kind = "people"
+answers = ["Grace Owusu", "Lena Okafor"]
+writer = "H"
+
+[[question]]
+text = "who's my biggest commenter on multilingual NLP and tokenization?"
+kind = "people"
+ranked = true
+answers = ["Hana Lindqvist"]
+writer = "H"
+
+[[question]]
+text = "Who comments most on my vector search and hybrid retrieval posts?"
+kind = "people"
+ranked = true
+answers = ["Oskar Bremer"]
+writer = "H"
+
+[[question]]
+text = "anyone from copperline labs respond to the fine-tuning posts"
+kind = "people"
+answers = ["Tomas Arends"]
+writer = "H"
+
+[[question]]
+text = "Has someone from Quillbase weighed in on my GPU cost posts?"
+kind = "people"
+answers = ["Oskar Bremer"]
+writer = "H"
+
+[[question]]
+text = "who commented on my prompt injection posts between july and september 2026"
+kind = "people"
+answers = ["Ken Watanabe", "Liam Novak", "Marco Silva", "Priya Raman", "Ravi Thorne", "Yusuf Kaya"]
+writer = "H"
+
+[[question]]
+text = "In December 2025, who reacted to my agent posts?"
+kind = "people"
+answers = ["Jonah Pike", "Ken Watanabe", "Lena Okafor", "Ravi Thorne", "Tom Becker"]
+writer = "H"
+
+[[question]]
+text = "vision posts in april-june 2026, who commented?"
+kind = "people"
+answers = ["Amara Diallo", "Chloe Martin", "Grace Owusu", "Hana Lindqvist", "Nora Feld"]
+writer = "H"
+
+[[question]]
+text = "Is there anybody who commented on both my vector search posts and my fine-tuning posts?"
+kind = "none"
+answers = []
+writer = "H"
+
+[[question]]
+text = "anyone from northwind analytics in the comments of my gpu / serving cost posts?"
+kind = "none"
+answers = []
+writer = "H"
+
+[[question]]
+text = "who commented on vision model posts in dec 2025"
+kind = "none"
+answers = []
+writer = "H"
+
+[[question]]
+text = "who engages with both inference cost and tokenization posts"
+kind = "none"
+answers = []
+writer = "H"
+
+[[question]]
+text = "Who reacts to my observability and monitoring posts?"
+kind = "people"
+answers = ["Felix Braun", "Ines Kowal", "Liam Novak", "Marco Silva", "Mira Castell", "Priya Raman", "Sofia Lind", "Tom Becker"]
+writer = "H"
+
+[[question]]
+text = "ppl commenting on my ai agents posts?"
+kind = "people"
+answers = ["Aiko Brandt", "Chloe Martin", "Daniel Ortiz", "Jonah Pike", "Ken Watanabe", "Lena Okafor", "Ravi Thorne", "Tom Becker"]
+writer = "H"
+
+[[question]]
+text = "Which firms are the multilingual-post commenters from?"
+kind = "organisations"
+answers = ["Northwind Analytics"]
+writer = "H"
+
+[[question]]
+text = "rag eval posts - which companies are represented in the comments"
+kind = "organisations"
+answers = ["Copperline Labs"]
+writer = "H"
+
+[[question]]
+text = "what does jonah pike comment on usually"
+kind = "subjects"
+answers = [["fine-tuning", "fine-tune", "LoRA"], ["agents", "agent"], ["GPU", "inference cost", "serving", "self-hosting"]]
+wrong = [["caching", "cache"], ["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"]]
+writer = "H"
+
+[[question]]
+text = "who discussed my multilingual articles (articles only, not posts)"
+kind = "people"
+answers = ["Amara Diallo", "Elena Rossi", "Grace Owusu", "Hana Lindqvist", "Ines Kowal", "Lena Okafor", "Priya Raman"]
+writer = "H"
+
+[[question]]
+text = "my gpu posts in october/november 2026: which companies did the commenters work for?"
+kind = "none"
+answers = []
+writer = "H"
+
+[[question]]
+text = "Who chimed in on the caching posts over the summer, July to September 2026?"
+kind = "people"
+answers = ["Daniel Ortiz", "Felix Braun", "Lena Okafor", "Mira Castell", "Oskar Bremer"]
+writer = "H"
+
+[[question]]
+text = "Yusuf Kaya: what does he usually respond to?"
+kind = "subjects"
+answers = [["vector search", "hybrid search", "vector database", "reranking"], ["prompt injection", "security", "red team"], ["GPU", "inference cost", "serving", "self-hosting"]]
+wrong = [["caching", "cache"], ["evaluation", "evaluating RAG", "LLM-as-a-judge", "eval"]]
+writer = "H"

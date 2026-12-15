@@ -145,6 +145,41 @@ def score_hops(
             print("ANSWER " + json.dumps(row, ensure_ascii=False), flush=True)
 
 
+def show_plans(args: argparse.Namespace) -> int:
+    """Ordinary questions (the benchmark's and the held-out sets') that the patterns leave
+    alone but the first look sends to the model: each one the model plans as a question
+    about people would get a list of names instead of an answer."""
+    from postloom.application.use_cases.plan_question import may_ask_about_people, plan
+    from postloom.domain.hops import hop_in
+    from scripts.eval.library import plan as library_plan
+
+    if args.shard.split("/")[0] != "1":
+        return 0
+    items = library_plan()
+    for it in items:
+        it.id = it.ref
+    asked = [q.text for q in questions(items)]
+    for path in (heldout.HELDOUT, heldout.SECOND, heldout.THIRD):
+        asked += [q.text for q in heldout.load(items, path)]
+    settings = replace(
+        Settings.load(args.home),
+        provider="ollama",
+        models={task: args.model for task in ("extraction", "comments", "chat", "reply")},
+    )
+    with build_container(settings, embedder=LocalEmbeddings(args.models)) as c:
+        chat = c.ask_question()._chat  # pyright: ignore[reportPrivateUsage]
+        looked = taken = 0
+        for text in asked:
+            if hop_in(text) is not None or not may_ask_about_people(text):
+                continue
+            looked += 1
+            hop = plan(chat, text)
+            taken += hop is not None
+            print("PLAN " + json.dumps({"question": text, "hop": str(hop)}), flush=True)
+    print(f"PLANS {len(asked)} ordinary questions, {looked} sent to the model, {taken} taken")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="qwen2.5:3b")
@@ -162,21 +197,63 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--no-graph", action="store_true", help="Without the graph answers, as 0.5.0 answered."
     )
+    parser.add_argument(
+        "--as-0.6",
+        dest="as_06",
+        action="store_true",
+        help="Without translation and the model's planning, as 0.6.0 answered.",
+    )
+    parser.add_argument(
+        "--languages",
+        action="store_true",
+        help="Compare 0.6.0 and 0.7.0 on questions in German and Persian (first shard only).",
+    )
+    parser.add_argument(
+        "--plans",
+        action="store_true",
+        help="Show which ordinary questions the model would plan as questions about people.",
+    )
     args = parser.parse_args(argv)
+    if args.plans:
+        return show_plans(args)
+    if args.languages:
+        if args.shard.split("/")[0] != "1":
+            return 0
+        from scripts.eval.languages import compare
+
+        print(compare(args.models, args.model, args.unseal, Path(".eval")))
+        return 0
 
     embedder = LocalEmbeddings(args.models)
     items = build_library(args.home, embedder)
     musts = expected(items)
     i, n = (int(part) for part in args.shard.split("/"))
-    if args.no_graph:
-        from postloom.application.use_cases import ask_question
+    from postloom.application.use_cases import ask_question
 
+    if args.no_graph:
         ask_question.GRAPH_ANSWERS = False
+    if args.as_06:
+        ask_question.TRANSLATE_QUESTIONS = False
+        ask_question.PLAN_QUESTIONS = False
     if args.hops:
-        from scripts.eval.hops import HELDOUT, SEALED, hop_questions, load_hops
+        from scripts.eval.hops import (
+            HELDOUT,
+            LANG_HELDOUT,
+            LANG_SEALED,
+            SECOND,
+            SECOND_SEALED,
+            hop_questions,
+            load_hops,
+        )
 
         score_hops(args.home, embedder, args.model, hop_questions(items)[i - 1 :: n])
-        held = [("hops-heldout", HELDOUT)] + ([("hops-sealed", SEALED)] if args.unseal else [])
+        held = [
+            ("hops-heldout", HELDOUT),
+            ("hops2-heldout", SECOND),
+            ("lang-hops-heldout", LANG_HELDOUT),
+        ]
+        if args.unseal:
+            held += [("hops2-sealed", SECOND_SEALED), ("lang-hops-sealed", LANG_SEALED)]
         for label, path in held:
             score_hops(args.home, embedder, args.model, load_hops(path)[i - 1 :: n], label)
         return 0

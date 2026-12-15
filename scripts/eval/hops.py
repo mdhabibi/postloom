@@ -52,7 +52,15 @@ HELDOUT = Path(__file__).with_name("graph-heldout.toml")
 """Questions through the graph by a separate writer, from the library alone: never used to
 choose a setting."""
 SEALED = Path(__file__).with_name("graph-sealed.toml")
-"""The same writer's second set: scored only when the 0.6.0 work is final (--unseal)."""
+"""The same writer's second set: unsealed and scored once for 0.6.0; now an ordinary set."""
+SECOND = Path(__file__).with_name("graph2-heldout.toml")
+"""Questions about people asked in many different wordings, by a second separate writer
+(0.7.0): checked during the work, never used to choose a setting."""
+SECOND_SEALED = Path(__file__).with_name("graph2-sealed.toml")
+"""That writer's second set: scored once, when the 0.7.0 work is final (--unseal)."""
+LANG_HELDOUT = Path(__file__).with_name("lang-heldout.toml")
+"""German and Persian questions by the same writer: those about people are scored here."""
+LANG_SEALED = Path(__file__).with_name("lang-sealed.toml")
 
 
 @dataclass(frozen=True)
@@ -213,6 +221,8 @@ def load_hops(path: Path) -> list[HopQuestion]:
         text = str(entry.get("text", "")).strip()
         kind = str(entry.get("kind", ""))
         answers = entry.get("answers", [])
+        if "lang" in entry and kind not in ("people", "organisations", "subjects", "none"):
+            continue  # an ordinary question in a language file: languages.py scores it
         if not text or kind not in ("people", "organisations", "subjects", "none"):
             raise HopHeldOutError(f"Question {n}: no text, or an unknown kind {kind!r}.")
         if kind == "subjects":
@@ -234,7 +244,11 @@ def load_hops(path: Path) -> list[HopQuestion]:
         kind = "most" if entry.get("ranked") else kind
         # Naming who the question asks about ("did Ravi...", "anyone from Quillbase") is no
         # wrong answer.
-        asked = {p for p in people if mentioned(_person(p), text) or (_company(p) or "-") in text}
+        asked = {
+            p
+            for p in people
+            if mentioned(_person(p), text) or (_company(p) or "-").casefold() in text.casefold()
+        }
         wrong = _names(people - set(names) - asked)
         out.append(HopQuestion(kind, text, _names(set(names)), wrong))
     return out
