@@ -388,6 +388,51 @@ answers these questions the way 0.5.0 did.)
   busy), twice that for two subjects; what a person comments on needs no search and is
   instant.
 
+## 0.7.0: any wording, any language
+
+0.6.0 answered questions through the graph when its English patterns recognised them, and
+questions in other languages only with the multilingual search setting. 0.7.0 adds two
+short calls to the chat model the user already has:
+
+- **Planning.** When the patterns don't read a question, or read it without what it
+  starts from (no subject, or one subject where it asks for "both"), and it talks about
+  people and the conversation, the model writes the plan as one line of JSON. The plan is
+  read strictly: each subject must come from the question's own words and may not be a
+  person or organisation in the library; anything unusable leaves the question as it was.
+- **Translation.** A question in another language is searched by its English version,
+  with the default English search models, and the graph questions are read from it. The
+  model answers the question as asked, in its language.
+
+A second separate writer (an AI model, from the library alone) wrote two new sets, each
+with an open half (looked at during the work: its wording showed where a partly read
+question should go to the model too) and a sealed half, scored once when the work was
+final: questions about people in many wordings ("security posts - commenters?", "who
+keeps showing up under my LoRA stuff", typos included), and questions written in German
+and Persian, ordinary ones and ones about people. "0.6.0" is 0.7.0 with both steps
+turned off (`answers.py --as-0.6`).
+
+| Answers exactly right | 0.6.0 · qwen2.5:7b | 0.7.0 · qwen2.5:7b | 0.6.0 · qwen2.5:3b | 0.7.0 · qwen2.5:3b |
+|---|---:|---:|---:|---:|
+| About people, new wordings, open (30) | 15 | **23** | 13 | **20** |
+| About people, new wordings, **sealed (30)** | 11 | **19** | 10 | **19** |
+| About people, German and Persian, open (12) | 5 | **9** | 3 | **8** |
+| About people, German and Persian, **sealed (12)** | 4 | **8** | 4 | **8** |
+| 0.6.0's generated questions (52) | 43 | 43 | 42 | 43 |
+| 0.6.0's held-out questions (30) | 27 | 27 | 24 | 25 |
+
+- **The model's plan doesn't take ordinary questions.** Of the 274 ordinary questions in
+  the benchmark and its held-out sets, 18 reach the model; qwen2.5:7b plans none of them
+  as a question about people, qwen2.5:3b two, and both of those fall back to the ordinary
+  search (one names no person, the other names a company as its subject).
+- **Ordinary questions are unchanged:** none is translated, and the retrieval benchmark
+  gives 0.6.0's numbers at the default setting, question for question.
+- **What is left is mostly the subject step:** an article or post missed or taken in by
+  mistake changes the list (see 0.6.0). Two other gaps showed in the open set: "just the
+  agent articles, not the short posts" is not read as a filter, and a short subject
+  ("eval") can find too little to start from.
+- **Cost:** one short model call for a question in another language, and one for a
+  question about people that the patterns miss; none for anything else.
+
 ## In other languages
 
 `scripts/eval/languages.py` builds the library with the multilingual search model and asks
@@ -398,7 +443,7 @@ answers these questions the way 0.5.0 did.)
 | 0.3.1: similarity cut-off | 80% / 0% | 53% / 0% | 60% / 0% |
 | 0.4.0: multilingual reranker, reading 30 | 77% / 90% | 53% / 100% | 63% / 100% |
 | 0.5.0 draft: the same reranker, reading 20 | 77% / 90% | 43% / 90% | 63% / 100% |
-| **0.5.0: reading 20 in English, 30 in other languages** | **77% / 100%** | **50% / 100%** | **60% / 100%** |
+| 0.5.0: reading 20 in English, 30 in other languages | 77% / 100% | 50% / 100% | 60% / 100% |
 
 With multilingual search, postloom never said "not found" before. 0.4.0 uses
 `bge-reranker-v2-m3` (Apache-2.0, 8-bit, ~570 MB, about 2 s per question on a laptop) to
@@ -408,6 +453,32 @@ lower in the list, so it reads 30 (about a second more). That gives two German a
 back and loses one Persian one. Finding answers across languages
 is the weaker part: a German or Persian question finds its English passage about half the
 time. The library is English; a library written in German is not measured yet.
+
+**0.7.0 translates the question instead** (`answers.py --languages`): the chat model
+writes its English version, and the default English models search with it. Measured on
+the same 40 questions and on the separate writer's German and Persian questions (14 per
+language in each half: 9 with an answer, 5 without):
+
+| Found / correctly "not found" | German | Persian |
+|---|---:|---:|
+| 0.6.0, multilingual search, benchmark questions (40) | 50% / 100% | 63% / 100% |
+| **0.7.0, translated by qwen2.5:7b** | **73% / 100%** | **77% / 100%** |
+| **0.7.0, translated by qwen2.5:3b** | **73% / 100%** | **70% / 100%** |
+| 0.6.0, the writer's open set (14) | 89% / 20% | 89% / 60% |
+| 0.7.0, the writer's open set, qwen2.5:7b | 100% / 20% | 89% / 20% |
+| 0.6.0, the writer's **sealed** set (14), scored once | 78% / 60% | 89% / 40% |
+| **0.7.0, the writer's sealed set, qwen2.5:7b** | **100%** / 20% | 89% / 40% |
+| **0.7.0, the writer's sealed set, qwen2.5:3b** | **100%** / 20% | **100%** / 40% |
+
+- **Answers are found more often**, in both languages, and "Many languages" is no longer
+  needed when the writing is English.
+- **"Not found" moves like it does in English.** The writer's questions without an answer
+  are details close to the library's subjects ("which reranker model exactly?"); with the
+  stronger English search, they get on-topic sources more often, and the model then has
+  to say the sources don't hold the detail (see *The answers themselves*). On the
+  benchmark's own questions without an answer, "not found" stays at 100%.
+- **Runs vary with a small model:** an earlier qwen2.5:3b run translated Persian worse
+  (53% found on the benchmark questions). A larger model translates more steadily.
 
 ## Tried and not kept
 

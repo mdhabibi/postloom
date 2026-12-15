@@ -7,6 +7,33 @@ data is stored; postloom upgrades your data folder itself when it starts.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-15
+
+Any wording, any language: questions about the people who comment are understood however
+they are asked, and questions in other languages are answered from your English writing.
+Measured on two new sets by a separate writer, each half sealed and scored once; all the
+numbers are on the
+[benchmark page](https://github.com/mdhabibi/postloom/blob/main/docs/benchmark.md).
+
+### Added
+- **Ask in your own language.** A question in German, Persian or another language is
+  translated to English by your chat model, searched with the English search models and
+  answered in the language you asked in. Answers found, benchmark questions: German 50% →
+  73%, Persian 63% → 77% (qwen2.5:7b translating); on the separate writer's sealed German
+  questions 78% → 100%. "Many languages" is no longer needed when your writing is English.
+- **Questions about people in any wording.** When postloom's own patterns don't recognise
+  a question about who commented ("security posts - commenters?", "who keeps showing up
+  under my LoRA stuff"), or read it only in part, your chat model plans it. Answers
+  exactly right on the sealed set of new wordings: 11 → 19 of 30 with qwen2.5:7b, 10 → 19
+  with qwen2.5:3b; in German and Persian, 4 → 8 of 12 with both.
+- Benchmarks: `answers.py --languages` (0.6.0's multilingual search against translation),
+  `--as-0.6` (both new steps off), `--plans` (which ordinary questions the model would
+  plan as about people: none with qwen2.5:7b, of 274).
+
+### Changed
+- A person or organisation in the library is never taken as the subject of a question
+  about people ("commenters from Helios Health" names who, not what).
+
 ## [0.6.0] - 2026-12-07
 
 Questions answered by following the graph: who commented on a subject, where they work,
@@ -243,7 +270,8 @@ The first public release.
 - Runs only on your computer and listens only on 127.0.0.1. API keys stay in your data
   folder and are never sent to the browser. No account, no telemetry.
 
-[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/mdhabibi/postloom/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/mdhabibi/postloom/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/mdhabibi/postloom/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mdhabibi/postloom/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mdhabibi/postloom/compare/v0.3.1...v0.4.0
